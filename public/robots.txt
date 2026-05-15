@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Allow: /favicon.jpg
+
+Sitemap: https://www.krishankasthuriarachchi.lk/sitemap.xml
