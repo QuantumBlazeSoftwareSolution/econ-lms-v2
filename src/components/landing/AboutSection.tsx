@@ -35,7 +35,13 @@ export function AboutSection({ content }: { content?: any }) {
   return (
     <section className="py-24 bg-[#0a0a0a] text-white relative overflow-hidden">
       <div className="container mx-auto px-4">
-        <div className="text-center mb-16">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-16"
+        >
           <h2 className="text-yellow-500 font-medium tracking-widest uppercase text-sm mb-4">
             {data.sectionSubtitle}
           </h2>
@@ -47,15 +53,15 @@ export function AboutSection({ content }: { content?: any }) {
             </span>
             Econ?
           </span>
-          <div className="w-24 h-1 bg-yellow-500 mx-auto rounded-full" />
-        </div>
+          <div className="w-24 h-1 bg-yellow-500 mx-auto rounded-full mt-4" />
+        </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
           <motion.div
             initial={{ opacity: 0, x: -50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.8 }}
             className="relative"
           >
             <div
@@ -70,7 +76,6 @@ export function AboutSection({ content }: { content?: any }) {
                   muted
                 />
               ) : isPlaying ? (
-                // Fallback if no video URL but playing state is true (shouldn't happen typically with default checks but as a safeguard)
                 <iframe
                   width="100%"
                   height="100%"
@@ -128,10 +133,16 @@ export function AboutSection({ content }: { content?: any }) {
             initial={{ opacity: 0, x: 50 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.8 }}
             className="space-y-8"
           >
-            <h4 className="text-3xl font-bold text-white">
+            <motion.h4 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+              className="text-3xl font-bold text-white"
+            >
               {content?.secondarySubtitle ? (
                 data.secondarySubtitle
               ) : (
@@ -140,22 +151,41 @@ export function AboutSection({ content }: { content?: any }) {
                   පරිවර්තනය කිරීම
                 </>
               )}
-            </h4>
-            <p className="text-gray-400 leading-relaxed text-lg">
+            </motion.h4>
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3, duration: 0.6 }}
+              className="text-gray-400 leading-relaxed text-lg"
+            >
               {data.description}
-            </p>
+            </motion.p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {features.map((feature: string, index: number) => (
-                <div key={index} className="flex items-center gap-3">
+                <motion.div 
+                  key={index} 
+                  initial={{ opacity: 0, x: -10 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.4 + (index * 0.1), duration: 0.5 }}
+                  className="flex items-center gap-3"
+                >
                   <CheckCircle2 className="text-yellow-500 h-5 w-5 shrink-0" />
                   <span className="text-gray-300">{feature}</span>
-                </div>
+                </motion.div>
               ))}
             </div>
 
-            <div className="pt-6">
-              <div className="p-6 bg-gray-900 rounded-xl border-l-4 border-yellow-500">
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.6, duration: 0.8 }}
+              className="pt-6"
+            >
+              <div className="p-6 bg-gray-900 rounded-xl border-l-4 border-yellow-500 shadow-xl">
                 <p className="italic text-gray-300">
                   <span>&quot;</span>ආර්ථික විද්‍යාව සෑම තැනකම පවතී, එය තේරුම්
                   ගැනීම ලෝකය තේරුම් ගැනීමයි<span>&quot;</span>
@@ -164,7 +194,7 @@ export function AboutSection({ content }: { content?: any }) {
                   - Krishan Kasthuriarachchi
                 </p>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
       </div>

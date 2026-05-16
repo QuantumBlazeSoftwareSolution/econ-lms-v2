@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { FEATURE_ICONS } from "@/lib/constants";
 import { getLandingPageContent, getModernFeatures } from "@/lib/actions/content";
 import { Zap, TrendingUp } from "lucide-react";
+import { motion } from "framer-motion";
 
 export function ModernFeaturesSection() {
     const [features, setFeatures] = useState<any[]>([]);
@@ -61,7 +62,13 @@ export function ModernFeaturesSection() {
             <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-[120px]" />
 
             <div className="container mx-auto px-4 relative z-10">
-                <div className="text-center mb-16">
+                <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8 }}
+                    className="text-center mb-16"
+                >
                     <div className="inline-block">
                         <span className="text-yellow-500 font-semibold text-sm uppercase tracking-wider mb-4 block">
                             Why Choose Us
@@ -74,15 +81,25 @@ export function ModernFeaturesSection() {
                     <p className="text-gray-400 max-w-3xl mx-auto text-lg">
                         {featuresMeta.description}
                     </p>
-                </div>
+                </motion.div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <motion.div 
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ staggerChildren: 0.1 }}
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                >
                     {displayFeatures.map((feature, idx) => {
                         const Icon = FEATURE_ICONS.find(i => i.name === feature.icon)?.icon || Zap;
 
                         return (
-                            <div
+                            <motion.div
                                 key={idx}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.5 }}
                                 className="group relative bg-gradient-to-br from-gray-900/80 to-gray-950/80 backdrop-blur-sm rounded-2xl p-8 border border-gray-800 hover:border-gray-700 transition-all duration-500 hover:shadow-[0_0_50px_rgba(234,179,8,0.1)] hover:-translate-y-2"
                             >
                                 {/* Icon with Gradient Background */}
@@ -103,10 +120,10 @@ export function ModernFeaturesSection() {
 
                                 {/* Decorative Corner */}
                                 <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-yellow-500/5 to-transparent rounded-bl-[3rem] opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                            </div>
+                            </motion.div>
                         );
                     })}
-                </div>
+                </motion.div>
 
                 {/* Student Benefits Section - Redesigned */}
                 {/* <div className="mt-24 relative">

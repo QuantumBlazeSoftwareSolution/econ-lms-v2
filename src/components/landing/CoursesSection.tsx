@@ -161,14 +161,24 @@ export function CoursesSection({ years, whatsappNumber }: CoursesSectionProps) {
           </div>
         </div>
 
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+          className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto"
+        >
           {years.map((year, index) => {
             const classNames = year.classTypes.map((c) => c.name);
             const colors = getColors(index);
 
             return (
-              <div
+              <motion.div
                 key={year.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.6 }}
                 className="group relative bg-[#111] rounded-2xl overflow-hidden border border-gray-800 hover:border-yellow-500/50 transition-all duration-300 hover:shadow-xl hover:shadow-yellow-500/5 flex flex-col"
               >
                 <div className={`h-2 bg-gradient-to-r ${colors.gradient} flex-shrink-0`} />
@@ -234,10 +244,10 @@ export function CoursesSection({ years, whatsappNumber }: CoursesSectionProps) {
                 </div>
 
                 <div className="absolute inset-0 bg-gradient-to-b from-transparent to-yellow-900/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-              </div>
+              </motion.div>
             );
           })}
-        </div>
+        </motion.div>
 
         {years.length === 0 && (
           <div className="text-center py-16">

@@ -5,6 +5,7 @@ import { Quote, Star } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
 import { Testimonial } from "@/lib/db/schemas";
 import { getTestimonials, getLandingPageContent } from "@/lib/actions/content";
+import { motion } from "framer-motion";
 
 export function TestimonialsSection() {
     const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
@@ -58,7 +59,13 @@ export function TestimonialsSection() {
 
             <div className="container mx-auto px-4 relative z-10">
                 {/* Header */}
-                <div className="text-center mb-16">
+                <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8 }}
+                    className="text-center mb-16"
+                >
                     <div className="inline-flex items-center justify-center p-3 bg-yellow-500/10 rounded-full mb-6">
                         <Quote className="h-8 w-8 text-yellow-500" />
                     </div>
@@ -68,14 +75,24 @@ export function TestimonialsSection() {
                     <p className="text-gray-400 max-w-2xl mx-auto">
                         අපගේ වචන පමණක් ගන්න එපා. අපගේ මඟපෙන්වීම සමඟ තමන්ගේ සිහින ඉටු කර ගත් සිසුන්ගෙන් අසන්න.
                     </p>
-                </div>
+                </motion.div>
 
                 {/* Testimonials Grid */}
                 {testimonials.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {testimonials.map((testimonial) => (
-                            <div
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ staggerChildren: 0.1 }}
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                    >
+                        {testimonials.map((testimonial, idx) => (
+                            <motion.div
                                 key={testimonial.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: idx * 0.1, duration: 0.5 }}
                                 className="group relative bg-linear-to-br from-gray-900/80 to-gray-950/80 backdrop-blur-sm rounded-2xl p-8 border border-gray-800 hover:border-yellow-500/50 transition-all duration-500 hover:shadow-[0_0_40px_rgba(234,179,8,0.15)] hover:-translate-y-2"
                             >
                                 {/* Quote Icon */}
@@ -115,9 +132,9 @@ export function TestimonialsSection() {
 
                                 {/* Hover Glow Effect */}
                                 <div className="absolute inset-0 rounded-2xl bg-linear-to-br from-yellow-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-                            </div>
+                            </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
                 ) : (
                     <div className="text-center py-12">
                         <p className="text-gray-500 text-lg">No testimonials available yet.</p>
@@ -125,7 +142,13 @@ export function TestimonialsSection() {
                 )}
 
                 {/* Stats Section */}
-                <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8">
+                <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.4, duration: 0.8 }}
+                    className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-8"
+                >
                     <div className="text-center">
                         <div className="text-4xl md:text-5xl font-bold text-white mb-2 bg-linear-to-r from-yellow-500 to-yellow-600 bg-clip-text text-transparent">
                             {stats.totalStudents}
@@ -150,7 +173,7 @@ export function TestimonialsSection() {
                         </div>
                         <div className="text-sm text-gray-400 uppercase tracking-wider">Years Experience</div>
                     </div>
-                </div>
+                </motion.div>
             </div>
         </section>
     );

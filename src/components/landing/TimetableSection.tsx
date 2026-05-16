@@ -1,6 +1,7 @@
 "use client";
 
 import { Calendar, Clock, MapPin } from "lucide-react";
+import { motion } from "framer-motion";
 
 interface Timetable {
     id: string;
@@ -30,7 +31,13 @@ export function TimetableSection({ institutes }: TimetableSectionProps) {
             </div>
 
             <div className="container mx-auto px-4 relative z-10">
-                <div className="text-center mb-10 md:mb-16">
+                <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8 }}
+                    className="text-center mb-10 md:mb-16"
+                >
                     <div className="inline-flex items-center justify-center p-3 bg-yellow-500/10 rounded-full mb-6">
                         <Calendar className="h-8 w-8 text-yellow-500" />
                     </div>
@@ -40,7 +47,7 @@ export function TimetableSection({ institutes }: TimetableSectionProps) {
                     <p className="text-gray-400 max-w-2xl mx-auto text-sm md:text-base">
                         ඔබට පහසු ආයතනය තෝරා ගන්න. පන්ති ශ්‍රී ලංකාව පුරා විවිධ ස්ථානවල පවත්වනු ලැබේ.
                     </p>
-                </div>
+                </motion.div>
 
                 <div className="block md:hidden">
                     <div className="bg-gradient-to-br from-gray-900 to-gray-950 rounded-2xl border border-gray-800 overflow-hidden">
@@ -106,10 +113,20 @@ export function TimetableSection({ institutes }: TimetableSectionProps) {
                     </div>
                 </div>
 
-                <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {institutes.map((institute) => (
-                        <div
+                <motion.div 
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ staggerChildren: 0.1 }}
+                    className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-8"
+                >
+                    {institutes.map((institute, idx) => (
+                        <motion.div
                             key={institute.id}
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: idx * 0.1, duration: 0.6 }}
                             className="group relative bg-gradient-to-br from-gray-900 to-gray-950 rounded-2xl p-8 border border-gray-800 hover:border-yellow-500/50 transition-all duration-300 hover:shadow-[0_0_40px_rgba(234,179,8,0.15)]"
                         >
                             <div className="mb-6">
@@ -145,9 +162,9 @@ export function TimetableSection({ institutes }: TimetableSectionProps) {
                             </div>
 
                             <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-yellow-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                        </div>
+                        </motion.div>
                     ))}
-                </div>
+                </motion.div>
 
                 {institutes.length === 0 && (
                     <div className="text-center py-16">
@@ -157,11 +174,17 @@ export function TimetableSection({ institutes }: TimetableSectionProps) {
                     </div>
                 )}
 
-                <div className="hidden md:block mt-12 text-center">
+                <motion.div 
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.5 }}
+                    className="hidden md:block mt-12 text-center"
+                >
                     <p className="text-sm text-gray-500">
                         💡 <span className="text-gray-400">New institutes are opening soon. Stay tuned for updates!</span>
                     </p>
-                </div>
+                </motion.div>
             </div>
         </section>
     );

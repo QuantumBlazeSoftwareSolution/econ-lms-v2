@@ -3,8 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Play } from "lucide-react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
+import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
 
 
 interface HeroSectionProps {
@@ -20,6 +20,17 @@ const HERO_IMAGES = [
 
 export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const sectionRef = useRef<HTMLElement>(null);
+
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ["start start", "end start"]
+    });
+
+    // Parallax transforms
+    const contentY = useTransform(scrollYProgress, [0, 1], [0, -150]);
+    const imageY = useTransform(scrollYProgress, [0, 1], [0, -80]);
+    const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
     useEffect(() => {
         const timer = setInterval(() => {
@@ -44,7 +55,7 @@ export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
     const teacherImageUrl = data.teacherImage ? `${data.teacherImage}${timestamp ? `?t=${timestamp}` : ''}` : null;
 
     return (
-        <section className="relative min-h-screen bg-[#050505] text-white overflow-hidden flex items-center">
+        <section ref={sectionRef} className="relative min-h-screen bg-[#050505] text-white overflow-hidden flex items-center">
             {/* Background Image Carousel */}
             <div className="absolute inset-0 z-0">
                 <AnimatePresence initial={false}>
@@ -71,6 +82,7 @@ export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
 
             <div className="container mx-auto px-4 z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center pt-20">
                 <motion.div
+                    style={{ y: contentY, opacity }}
                     initial={{ opacity: 0, x: -50 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.8 }}
@@ -123,6 +135,7 @@ export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
                 </motion.div>
 
                 <motion.div
+                    style={{ y: imageY, opacity }}
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.8, delay: 0.2 }}
