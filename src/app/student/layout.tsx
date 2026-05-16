@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, BookOpen, LogOut, GraduationCap, User, ChevronLeft, ChevronRight } from "lucide-react";
+import { LayoutDashboard, BookOpen, LogOut, GraduationCap, User, ChevronLeft, ChevronRight, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { logout } from "@/lib/actions/auth";
@@ -33,6 +33,7 @@ export default function StudentLayout({
     const navigation = [
         { name: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
         { name: 'My Classes', href: '/student/classes', icon: GraduationCap },
+        { name: 'Premium Courses', href: '/student/premium-courses', icon: Zap },
         { name: 'All Resources', href: '/student/resources', icon: BookOpen },
         { name: 'Free Resources', href: '/student/free-resources', icon: BookOpen },
         { name: 'Profile', href: '/student/profile', icon: User },

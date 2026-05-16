@@ -1,12 +1,16 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import { Award, Zap, ShieldCheck, Loader2 } from "lucide-react";
+import { PremiumCourse } from "@/lib/db/schemas";
+import { useStore } from "@/lib/store";
+import { generatePayhereData } from "@/lib/actions/payhere";
+import { useRouter } from "next/navigation";
+import Script from "next/script";
 import { motion } from "framer-motion";
 import { PremiumCourseCard } from "@/components/landing/PremiumCourseCard";
 import { EnrollmentModal } from "@/components/landing/EnrollmentModal";
-import { useState } from "react";
-import { Award, Zap, ShieldCheck } from "lucide-react";
-
-import { PremiumCourse } from "@/lib/db/schemas";
+import { PaymentStatusModal } from "@/components/landing/PaymentStatusModal";
 
 interface PremiumCoursesClientProps {
   initialCourses: PremiumCourse[];
@@ -15,16 +19,59 @@ interface PremiumCoursesClientProps {
 export function PremiumCoursesClient({ initialCourses }: PremiumCoursesClientProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<any>(null);
+  const [paymentStatus, setPaymentStatus] = useState<'success' | 'failed' | 'processing' | null>(null);
+  const { currentUser } = useStore();
+  const router = useRouter();
 
-  const handleEnroll = (course: any) => {
-    setSelectedCourse({
-      year: course.title, // Mapping title to 'year' prop for the existing modal
-    });
-    setIsModalOpen(true);
+  const handleEnroll = async (course: any) => {
+    if (!currentUser) {
+        router.push("/login?callback=/premium-courses");
+        return;
+    }
+
+    setPaymentStatus('processing');
+    try {
+        const result = await generatePayhereData(
+            course, 
+            currentUser.id, 
+            currentUser.email, 
+            currentUser.name, 
+            "0770000000" // Default phone
+        );
+
+        if (result.success && result.data) {
+            // @ts-ignore
+            payhere.onCompleted = function (orderId: string) {
+                setPaymentStatus('success');
+                router.refresh();
+            };
+            // @ts-ignore
+            payhere.onDismissed = function () {
+                setPaymentStatus(null);
+            };
+            // @ts-ignore
+            payhere.onError = function (error: string) {
+                setPaymentStatus('failed');
+            };
+
+            // @ts-ignore
+            payhere.startPayment(result.data);
+        } else {
+            setPaymentStatus('failed');
+        }
+    } catch (error) {
+        console.error("Payment error:", error);
+        setPaymentStatus('failed');
+    }
   };
 
   return (
     <div className="pb-24">
+      <Script 
+        src="https://www.payhere.lk/lib/payhere.js" 
+        strategy="lazyOnload"
+      />
+      
       {/* Hero Section */}
       <section className="relative pt-32 pb-24 overflow-hidden">
         <div className="absolute inset-0 z-0">
@@ -97,6 +144,12 @@ export function PremiumCoursesClient({ initialCourses }: PremiumCoursesClientPro
           )}
         </motion.div>
       </section>
+
+      {/* Payment Status Modal */}
+      <PaymentStatusModal 
+        status={paymentStatus} 
+        onClose={() => setPaymentStatus(null)} 
+      />
 
       {/* Enrollment Modal */}
       {selectedCourse && (

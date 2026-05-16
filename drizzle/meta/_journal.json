@@ -15,6 +15,13 @@
       "when": 1778901662851,
       "tag": "0001_certain_falcon",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1778902877557,
+      "tag": "0002_modern_thaddeus_ross",
+      "breakpoints": true
     }
   ]
 }

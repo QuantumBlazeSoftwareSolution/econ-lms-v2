@@ -2,7 +2,7 @@ import { getCurrentUser } from '@/lib/actions/auth';
 import { getStudentDashboardStats, getStudentYears } from '@/lib/actions/studentData';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { GraduationCap, BookOpen, FileText, TrendingUp, Sparkles, ArrowRight, User } from 'lucide-react';
+import { GraduationCap, BookOpen, FileText, TrendingUp, Sparkles, ArrowRight, User, Award } from 'lucide-react';
 
 export default async function StudentDashboard() {
     const session = await getCurrentUser();
@@ -58,6 +58,14 @@ export default async function StudentDashboard() {
             gradient: 'from-[#1a1a1a] to-[#2a2a2a]',
             isDark: true,
             link: '/student/resources'
+        },
+        {
+            title: 'Premium Units',
+            value: (stats as any).totalPremiumCourses || 0,
+            icon: Award,
+            description: 'Purchased units',
+            gradient: 'from-[#D4AF37] to-[#B5952F]',
+            link: '/student/premium-courses'
         },
     ];
 

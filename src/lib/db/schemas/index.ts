@@ -21,3 +21,5 @@ export * from './student_index';
 export * from './exam';
 export * from './marks';
 export * from './premium_course';
+export * from './invoice';
+export * from './premium_purchase';

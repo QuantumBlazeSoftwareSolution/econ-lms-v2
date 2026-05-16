@@ -246,6 +246,7 @@ export async function getStudentDashboardStats(studentId: string) {
                         },
                     },
                 },
+                premiumPurchases: true,
             },
         });
 
@@ -292,6 +293,7 @@ export async function getStudentDashboardStats(studentId: string) {
             assignedClasses: student.classAssignments.length,
             totalTopics,
             totalResources,
+            totalPremiumCourses: (student as any).premiumPurchases?.length || 0,
             resourcesByType: {
                 videos: videoCount,
                 pdfs: pdfCount,

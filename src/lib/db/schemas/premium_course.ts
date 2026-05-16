@@ -22,5 +22,12 @@ export const premiumCoursesTable = pgTable('premium_courses', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });
 
+import { relations } from 'drizzle-orm';
+import { premiumPurchasesTable } from './premium_purchase';
+
+export const premiumCoursesRelations = relations(premiumCoursesTable, ({ many }) => ({
+  purchases: many(premiumPurchasesTable),
+}));
+
 export type PremiumCourse = typeof premiumCoursesTable.$inferSelect;
 export type InsertPremiumCourse = typeof premiumCoursesTable.$inferInsert;
