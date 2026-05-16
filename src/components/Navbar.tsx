@@ -37,7 +37,7 @@ export function Navbar({ isHallOfFameEnabled = true }: NavbarProps) {
       : []),
     { name: "For O/L Student", path: "/ol-students" },
     { name: "Exam Results", path: "/exam-results" },
-    { name: "Contact Us", path: "/contact" },
+    { name: "Premium Courses", path: "/premium-courses" },
   ];
 
   return (

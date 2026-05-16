@@ -20,3 +20,4 @@ export * from './notification';
 export * from './student_index';
 export * from './exam';
 export * from './marks';
+export * from './premium_course';
