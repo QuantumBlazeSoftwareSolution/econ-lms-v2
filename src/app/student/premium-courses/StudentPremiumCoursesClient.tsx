@@ -4,11 +4,12 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PremiumCourseCard } from "@/components/landing/PremiumCourseCard";
 import { PaymentStatusModal } from "@/components/landing/PaymentStatusModal";
-import { generatePayhereData } from "@/lib/actions/payhere";
+import { generatePayhereData, verifyPaymentLocal } from "@/lib/actions/payhere";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { Award, BookOpen, ExternalLink, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 interface StudentPremiumCoursesClientProps {
   allCourses: any[];
@@ -36,9 +37,15 @@ export function StudentPremiumCoursesClient({ allCourses, myPurchases, user }: S
 
       if (result.success && result.data) {
         // @ts-ignore
-        payhere.onCompleted = function (orderId: string) {
-          setPaymentStatus('success');
-          router.refresh();
+        payhere.onCompleted = async function (orderId: string) {
+          setPaymentStatus('processing');
+          const result = await verifyPaymentLocal(orderId);
+          if (result.success) {
+            setPaymentStatus('success');
+            router.refresh();
+          } else {
+            setPaymentStatus('failed');
+          }
         };
         // @ts-ignore
         payhere.onDismissed = function () {
@@ -95,10 +102,12 @@ export function StudentPremiumCoursesClient({ allCourses, myPurchases, user }: S
                         <div className="text-xs text-gray-400">
                             Access: {purchase.course.duration}
                         </div>
-                        <Button className="bg-[#1a1a1a] hover:bg-black text-white rounded-xl gap-2">
-                            <PlayCircle className="w-4 h-4" />
-                            Start Learning
-                        </Button>
+                        <Link href={`/student/premium-courses/${purchase.courseId}`}>
+                            <Button className="bg-[#1a1a1a] hover:bg-black text-white rounded-xl gap-2">
+                                <PlayCircle className="w-4 h-4" />
+                                Start Learning
+                            </Button>
+                        </Link>
                    </div>
                 </div>
               ))}

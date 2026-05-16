@@ -2,8 +2,8 @@
 
 import crypto from "crypto";
 import { db } from "@/lib/db";
-import { invoicesTable } from "@/lib/db/schemas";
-import { useStore } from "@/lib/store"; // Wait, can't use store in server action easily if it's client side store
+import { invoicesTable, premiumPurchasesTable } from "@/lib/db/schemas";
+import { eq } from "drizzle-orm";
 
 export async function generatePayhereData(course: any, studentId: string, studentEmail: string, studentName: string, studentPhone: string) {
   try {
@@ -62,4 +62,43 @@ export async function generatePayhereData(course: any, studentId: string, studen
     console.error("Error generating PayHere data:", error);
     return { success: false, error: "Failed to initiate payment" };
   }
+}
+
+export async function verifyPaymentLocal(orderId: string) {
+    try {
+        const [invoice] = await db.select().from(invoicesTable).where(eq(invoicesTable.payhereOrderId, orderId)).limit(1);
+
+        if (!invoice) {
+            return { success: false, error: "Invoice not found" };
+        }
+
+        if (invoice.status === 'PAID') {
+            return { success: true, alreadyPaid: true };
+        }
+
+        // Update invoice
+        await db.update(invoicesTable)
+            .set({ 
+                status: 'PAID',
+                updatedAt: new Date()
+            } as any)
+            .where(eq(invoicesTable.id, invoice.id));
+
+        // Create purchase record
+        if (invoice.itemType === 'premium_course') {
+            const expiryDate = new Date();
+            expiryDate.setDate(expiryDate.getDate() + 30); // 30 days access
+
+            await db.insert(premiumPurchasesTable).values({
+                studentId: invoice.studentId,
+                courseId: invoice.itemId,
+                expiryDate: expiryDate,
+            } as any);
+        }
+
+        return { success: true };
+    } catch (error) {
+        console.error("Error verifying payment locally:", error);
+        return { success: false, error: "Verification failed" };
+    }
 }

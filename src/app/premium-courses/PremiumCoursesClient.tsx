@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Award, Zap, ShieldCheck, Loader2 } from "lucide-react";
 import { PremiumCourse } from "@/lib/db/schemas";
 import { useStore } from "@/lib/store";
-import { generatePayhereData } from "@/lib/actions/payhere";
+import { generatePayhereData, verifyPaymentLocal } from "@/lib/actions/payhere";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
 import { motion } from "framer-motion";
@@ -22,6 +22,28 @@ export function PremiumCoursesClient({ initialCourses }: PremiumCoursesClientPro
   const [paymentStatus, setPaymentStatus] = useState<'success' | 'failed' | 'processing' | null>(null);
   const { currentUser } = useStore();
   const router = useRouter();
+
+  useEffect(() => {
+    // @ts-ignore
+    window.payhere.onCompleted = async function (orderId: string) {
+        setPaymentStatus('processing');
+        const result = await verifyPaymentLocal(orderId);
+        if (result.success) {
+            setPaymentStatus('success');
+            router.refresh();
+        } else {
+            setPaymentStatus('failed');
+        }
+    };
+    // @ts-ignore
+    window.payhere.onDismissed = function () {
+        setPaymentStatus(null);
+    };
+    // @ts-ignore
+    window.payhere.onError = function (error: string) {
+        setPaymentStatus('failed');
+    };
+  }, [router]);
 
   const handleEnroll = async (course: any) => {
     if (!currentUser) {

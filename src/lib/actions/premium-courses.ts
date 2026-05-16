@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { premiumCoursesTable, premiumPurchasesTable } from "@/lib/db/schemas";
+import { premiumCoursesTable, premiumPurchasesTable, premiumResourcesTable } from "@/lib/db/schemas";
 import { eq, asc } from "drizzle-orm";
 
 export async function getPremiumCourses() {
@@ -31,5 +31,23 @@ export async function getStudentPremiumPurchases(studentId: string) {
   } catch (error) {
     console.error("Error fetching student purchases:", error);
     return { success: false, error: "Failed to fetch purchases" };
+  }
+}
+
+export async function getPremiumCourseById(id: string) {
+  try {
+    const course = await db.query.premiumCoursesTable.findFirst({
+      where: eq(premiumCoursesTable.id, id),
+      with: {
+        resources: {
+          orderBy: [asc(premiumResourcesTable.order)],
+        },
+      },
+    });
+
+    return { success: true, data: course };
+  } catch (error) {
+    console.error("Error fetching premium course detail:", error);
+    return { success: false, error: "Failed to fetch course details" };
   }
 }

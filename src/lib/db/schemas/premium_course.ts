@@ -24,9 +24,11 @@ export const premiumCoursesTable = pgTable('premium_courses', {
 
 import { relations } from 'drizzle-orm';
 import { premiumPurchasesTable } from './premium_purchase';
+import { premiumResourcesTable } from './premium_resource';
 
 export const premiumCoursesRelations = relations(premiumCoursesTable, ({ many }) => ({
   purchases: many(premiumPurchasesTable),
+  resources: many(premiumResourcesTable),
 }));
 
 export type PremiumCourse = typeof premiumCoursesTable.$inferSelect;
