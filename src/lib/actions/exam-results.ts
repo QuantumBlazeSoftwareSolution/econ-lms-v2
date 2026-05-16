@@ -1,6 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
+import { studentIndexTable, examsTable, marksTable } from "@/lib/db/schemas";
+import { eq, and, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 interface ExamResultInput {
@@ -21,13 +23,13 @@ export type { Exam, ExamMark } from "@/types/exam";
 
 export async function checkIndexNumber(indexNumber: string) {
   try {
-    const existingIndex = await prisma.index.findFirst({
-      where: { index_no: indexNumber },
+    const existingIndex = await db.query.studentIndexTable.findFirst({
+      where: eq(studentIndexTable.indexNo, indexNumber),
     });
 
     return {
       success: true,
-      exists: existingIndex ? true : false,
+      exists: !!existingIndex,
       indexData: existingIndex || null,
     };
   } catch (error) {
@@ -42,8 +44,8 @@ export async function checkIndexNumber(indexNumber: string) {
 
 export async function checkIndexInExam(indexNumber: string, examId: number) {
   try {
-    const existingIndex = await prisma.index.findFirst({
-      where: { index_no: indexNumber },
+    const existingIndex = await db.query.studentIndexTable.findFirst({
+      where: eq(studentIndexTable.indexNo, indexNumber),
     });
 
     if (!existingIndex) {
@@ -54,17 +56,17 @@ export async function checkIndexInExam(indexNumber: string, examId: number) {
       };
     }
 
-    const existingMark = await prisma.marks.findFirst({
-      where: {
-        index_id: existingIndex.id,
-        exam_id: examId,
-      },
+    const existingMark = await db.query.marksTable.findFirst({
+      where: and(
+        eq(marksTable.indexId, existingIndex.id),
+        eq(marksTable.examId, examId)
+      ),
     });
 
     return {
       success: true,
       exists: true,
-      hasMarks: existingMark ? true : false,
+      hasMarks: !!existingMark,
       existingMarks: existingMark?.marks || null,
     };
   } catch (error) {
@@ -80,15 +82,15 @@ export async function checkIndexInExam(indexNumber: string, examId: number) {
 
 export async function checkExamExists(title: string, examDate: string) {
   try {
-    const existingExam = await prisma.exam.findFirst({
-      where: {
-        title: title,
-        exam_date: new Date(examDate),
-      },
-      include: {
+    const existingExam = await db.query.examsTable.findFirst({
+      where: and(
+        eq(examsTable.title, title),
+        eq(examsTable.examDate, new Date(examDate))
+      ),
+      with: {
         marks: {
-          include: {
-            index: true,
+          with: {
+            studentIndex: true,
           },
         },
       },
@@ -96,7 +98,7 @@ export async function checkExamExists(title: string, examDate: string) {
 
     return {
       success: true,
-      exists: existingExam ? true : false,
+      exists: !!existingExam,
       examData: existingExam || null,
     };
   } catch (error) {
@@ -111,20 +113,16 @@ export async function checkExamExists(title: string, examDate: string) {
 
 export async function getExams() {
   try {
-    const exams = await prisma.exam.findMany({
-      include: {
+    const exams = await db.query.examsTable.findMany({
+      with: {
         marks: {
-          include: {
-            index: true,
+          with: {
+            studentIndex: true,
           },
-          orderBy: {
-            createdAt: "desc",
-          },
+          orderBy: [desc(marksTable.createdAt)],
         },
       },
-      orderBy: {
-        exam_date: "desc",
-      },
+      orderBy: [desc(examsTable.examDate)],
     });
 
     return {
@@ -143,60 +141,50 @@ export async function getExams() {
 
 export async function createExam(data: ExamInput) {
   try {
-    const newExam = await prisma.$transaction(async (tx) => {
-      const exam = await tx.exam.create({
-        data: {
-          title: data.title,
-          exam_date: new Date(data.examDate),
-          desc: data.description || "",
-        },
-      });
+    const newExam = await db.transaction(async (tx) => {
+      const [exam] = await tx.insert(examsTable).values({
+        title: data.title,
+        examDate: new Date(data.examDate),
+        desc: data.description || "",
+      }).returning();
 
       if (data.results && data.results.length > 0) {
         for (const result of data.results) {
-          let indexRecord = await tx.index.findFirst({
-            where: { index_no: result.indexNumber },
+          let indexRecord = await tx.query.studentIndexTable.findFirst({
+            where: eq(studentIndexTable.indexNo, result.indexNumber),
           });
 
           if (!indexRecord) {
-            indexRecord = await tx.index.create({
-              data: {
-                index_no: result.indexNumber,
-                student_name: result.studentName || "",
-              },
-            });
-          } else if (result.studentName && result.studentName !== indexRecord.student_name) {
-            indexRecord = await tx.index.update({
-              where: { id: indexRecord.id },
-              data: { student_name: result.studentName },
-            });
+            [indexRecord] = await tx.insert(studentIndexTable).values({
+              indexNo: result.indexNumber,
+              studentName: result.studentName || "",
+            }).returning();
+          } else if (result.studentName && result.studentName !== indexRecord.studentName) {
+            [indexRecord] = await tx.update(studentIndexTable)
+              .set({ studentName: result.studentName, updatedAt: new Date() })
+              .where(eq(studentIndexTable.id, indexRecord.id))
+              .returning();
           }
 
-          await tx.marks.create({
-            data: {
-              index_id: indexRecord.id,
-              exam_id: exam.id,
-              marks: result.marks.toString(),
-            },
+          await tx.insert(marksTable).values({
+            indexId: indexRecord!.id,
+            examId: exam.id,
+            marks: result.marks.toString(),
           });
         }
       }
 
-      const examWithMarks = await tx.exam.findUnique({
-        where: { id: exam.id },
-        include: {
+      return tx.query.examsTable.findFirst({
+        where: eq(examsTable.id, exam.id),
+        with: {
           marks: {
-            include: {
-              index: true,
+            with: {
+              studentIndex: true,
             },
-            orderBy: {
-              createdAt: "desc",
-            },
+            orderBy: [desc(marksTable.createdAt)],
           },
         },
       });
-
-      return examWithMarks;
     });
 
     revalidatePath("/admin/exam-results");
@@ -215,66 +203,57 @@ export async function updateExam(
   data: { results: ExamResultInput[] },
 ) {
   try {
-    const updatedExam = await prisma.$transaction(async (tx) => {
+    const updatedExam = await db.transaction(async (tx) => {
       if (data.results && data.results.length > 0) {
         for (const result of data.results) {
-          let indexRecord = await tx.index.findFirst({
-            where: { index_no: result.indexNumber },
+          let indexRecord = await tx.query.studentIndexTable.findFirst({
+            where: eq(studentIndexTable.indexNo, result.indexNumber),
           });
 
           if (!indexRecord) {
-            indexRecord = await tx.index.create({
-              data: {
-                index_no: result.indexNumber,
-                student_name: result.studentName || "",
-              },
-            });
-          } else if (result.studentName && result.studentName !== indexRecord.student_name) {
-            indexRecord = await tx.index.update({
-              where: { id: indexRecord.id },
-              data: { student_name: result.studentName },
-            });
+            [indexRecord] = await tx.insert(studentIndexTable).values({
+              indexNo: result.indexNumber,
+              studentName: result.studentName || "",
+            }).returning();
+          } else if (result.studentName && result.studentName !== indexRecord.studentName) {
+            [indexRecord] = await tx.update(studentIndexTable)
+              .set({ studentName: result.studentName, updatedAt: new Date() })
+              .where(eq(studentIndexTable.id, indexRecord.id))
+              .returning();
           }
 
-          const existingMark = await tx.marks.findFirst({
-            where: {
-              index_id: indexRecord.id,
-              exam_id: examId,
-            },
+          const existingMark = await tx.query.marksTable.findFirst({
+            where: and(
+              eq(marksTable.indexId, indexRecord!.id),
+              eq(marksTable.examId, examId)
+            ),
           });
 
           if (existingMark) {
-            await tx.marks.update({
-              where: { id: existingMark.id },
-              data: { marks: result.marks.toString() },
-            });
+            await tx.update(marksTable)
+              .set({ marks: result.marks.toString(), updatedAt: new Date() })
+              .where(eq(marksTable.id, existingMark.id));
           } else {
-            await tx.marks.create({
-              data: {
-                index_id: indexRecord.id,
-                exam_id: examId,
-                marks: result.marks.toString(),
-              },
+            await tx.insert(marksTable).values({
+              indexId: indexRecord!.id,
+              examId: examId,
+              marks: result.marks.toString(),
             });
           }
         }
       }
 
-      const examWithMarks = await tx.exam.findUnique({
-        where: { id: examId },
-        include: {
+      return tx.query.examsTable.findFirst({
+        where: eq(examsTable.id, examId),
+        with: {
           marks: {
-            include: {
-              index: true,
+            with: {
+              studentIndex: true,
             },
-            orderBy: {
-              createdAt: "desc",
-            },
+            orderBy: [desc(marksTable.createdAt)],
           },
         },
       });
-
-      return examWithMarks;
     });
 
     revalidatePath("/admin/exam-results");
@@ -290,8 +269,8 @@ export async function updateExam(
 
 export async function lookupStudentResults(indexNumber: string) {
   try {
-    const indexRecord = await prisma.index.findFirst({
-      where: { index_no: indexNumber.trim() },
+    const indexRecord = await db.query.studentIndexTable.findFirst({
+      where: eq(studentIndexTable.indexNo, indexNumber.trim()),
     });
 
     if (!indexRecord) {
@@ -301,33 +280,18 @@ export async function lookupStudentResults(indexNumber: string) {
       };
     }
 
-    const marks = await prisma.marks.findMany({
-      where: {
-        index_id: indexRecord.id,
+    const marks = await db.query.marksTable.findMany({
+      where: eq(marksTable.indexId, indexRecord.id),
+      with: {
+        exam: true,
+        studentIndex: true,
       },
-      include: {
-        exam: {
-          select: {
-            id: true,
-            title: true,
-            exam_date: true,
-            desc: true,
-          },
-        },
-        index: {
-          select: {
-            id: true,
-            index_no: true,
-            student_name: true,
-          },
-        },
-      },
-      orderBy: {
-        exam: {
-          exam_date: "desc",
-        },
-      },
+      // Note: Ordering by nested fields in Drizzle findMany is complex, 
+      // often better to sort in JS or use query builder.
     });
+
+    // Sort by exam_date desc
+    marks.sort((a, b) => new Date(b.exam.examDate).getTime() - new Date(a.exam.examDate).getTime());
 
     if (marks.length === 0) {
       return {
@@ -336,14 +300,12 @@ export async function lookupStudentResults(indexNumber: string) {
       };
     }
 
-    const serializedMarks = JSON.parse(JSON.stringify(marks));
-
     return {
       success: true,
       data: {
-        indexNumber: indexRecord.index_no,
-        studentName: indexRecord.student_name,
-        marks: serializedMarks,
+        indexNumber: indexRecord.indexNo,
+        studentName: indexRecord.studentName,
+        marks: marks,
       },
     };
   } catch (error) {
@@ -357,14 +319,9 @@ export async function lookupStudentResults(indexNumber: string) {
 
 export async function deleteExam(examId: number) {
   try {
-    await prisma.$transaction(async (tx) => {
-      await tx.marks.deleteMany({
-        where: { exam_id: examId },
-      });
-
-      await tx.exam.delete({
-        where: { id: examId },
-      });
+    await db.transaction(async (tx) => {
+      await tx.delete(marksTable).where(eq(marksTable.examId, examId));
+      await tx.delete(examsTable).where(eq(examsTable.id, examId));
     });
 
     revalidatePath("/admin/exam-results");

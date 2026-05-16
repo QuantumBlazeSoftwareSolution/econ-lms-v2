@@ -1,14 +1,16 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { hallOfFameTable } from '@/lib/db/schemas';
+import { eq, desc, asc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function getHallOfFame() {
     try {
-        const alumni = await (prisma as any).hallOfFame.findMany({
+        const alumni = await db.query.hallOfFameTable.findMany({
             orderBy: [
-                { academicYear: 'desc' },
-                { islandRank: 'asc' }
+                desc(hallOfFameTable.academicYear),
+                asc(hallOfFameTable.islandRank)
             ]
         });
 
@@ -28,16 +30,14 @@ export async function createAlumni(data: {
     imageUrl?: string;
 }) {
     try {
-        const alumni = await (prisma as any).hallOfFame.create({
-            data: {
-                name: data.name,
-                district: data.district,
-                academicYear: data.academicYear,
-                islandRank: data.islandRank || null,
-                districtRank: data.districtRank || null,
-                imageUrl: data.imageUrl || null,
-            },
-        });
+        const [alumni] = await db.insert(hallOfFameTable).values({
+            name: data.name,
+            district: data.district,
+            academicYear: data.academicYear,
+            islandRank: data.islandRank || null,
+            districtRank: data.districtRank || null,
+            imageUrl: data.imageUrl || null,
+        }).returning();
 
         revalidatePath('/admin/hall-of-fame');
         return { success: true, data: alumni };
@@ -56,10 +56,13 @@ export async function updateAlumni(id: string, data: {
     imageUrl?: string | null;
 }) {
     try {
-        const alumni = await (prisma as any).hallOfFame.update({
-            where: { id },
-            data,
-        });
+        const [alumni] = await db.update(hallOfFameTable)
+            .set({
+                ...data,
+                updatedAt: new Date(),
+            })
+            .where(eq(hallOfFameTable.id, id))
+            .returning();
 
         revalidatePath('/admin/hall-of-fame');
         return { success: true, data: alumni };
@@ -71,9 +74,8 @@ export async function updateAlumni(id: string, data: {
 
 export async function deleteAlumni(id: string) {
     try {
-        await (prisma as any).hallOfFame.delete({
-            where: { id },
-        });
+        await db.delete(hallOfFameTable)
+            .where(eq(hallOfFameTable.id, id));
 
         revalidatePath('/admin/hall-of-fame');
         return { success: true };

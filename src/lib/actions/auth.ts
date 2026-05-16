@@ -1,6 +1,8 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { studentsTable, teachersTable, otpsTable } from '@/lib/db/schemas';
+import { eq, and, gte, desc, count } from 'drizzle-orm';
 import { sendOTPEmail } from '@/lib/email';
 import { cookies } from 'next/headers';
 import { SignJWT, jwtVerify, JWTPayload } from 'jose';
@@ -57,14 +59,14 @@ export async function sendLoginOTP(email: string, userType: 'student' | 'teacher
         let userName;
 
         if (userType === 'student') {
-            user = await prisma.student.findUnique({
-                where: { email },
-                select: { id: true, name: true, isActive: true }
+            user = await db.query.studentsTable.findFirst({
+                where: eq(studentsTable.email, email),
+                columns: { id: true, name: true, isActive: true }
             });
         } else {
-            user = await prisma.teacher.findUnique({
-                where: { email },
-                select: { id: true, name: true, isActive: true }
+            user = await db.query.teachersTable.findFirst({
+                where: eq(teachersTable.email, email),
+                columns: { id: true, name: true, isActive: true }
             });
         }
 
@@ -80,15 +82,15 @@ export async function sendLoginOTP(email: string, userType: 'student' | 'teacher
 
         // Check rate limiting (max 3 OTPs per 15 minutes)
         const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
-        const recentOTPs = await prisma.oTP.count({
-            where: {
-                email,
-                userType,
-                createdAt: { gte: fifteenMinutesAgo }
-            }
-        });
+        const [recentOTPsRes] = await db.select({ value: count() })
+            .from(otpsTable)
+            .where(and(
+                eq(otpsTable.email, email),
+                eq(otpsTable.userType, userType),
+                gte(otpsTable.createdAt, fifteenMinutesAgo)
+            ));
 
-        if (recentOTPs >= 3) {
+        if (recentOTPsRes.value >= 3) {
             return {
                 success: false,
                 error: 'Too many OTP requests. Please try again in 15 minutes.'
@@ -96,27 +98,23 @@ export async function sendLoginOTP(email: string, userType: 'student' | 'teacher
         }
 
         // Invalidate previous OTPs for this email
-        await prisma.oTP.deleteMany({
-            where: {
-                email,
-                userType,
-                isVerified: false
-            }
-        });
+        await db.delete(otpsTable).where(and(
+            eq(otpsTable.email, email),
+            eq(otpsTable.userType, userType),
+            eq(otpsTable.isVerified, false)
+        ));
 
         // Generate new OTP
         const otpCode = generateOTP();
         const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
 
         // Save OTP to database
-        await prisma.oTP.create({
-            data: {
-                email,
-                code: otpCode,
-                userType,
-                expiresAt,
-                isVerified: false
-            }
+        await db.insert(otpsTable).values({
+            email,
+            code: otpCode,
+            userType,
+            expiresAt,
+            isVerified: false
         });
 
         // Send OTP via email
@@ -145,15 +143,15 @@ export async function sendLoginOTP(email: string, userType: 'student' | 'teacher
 export async function verifyOTP(email: string, otp: string, userType: 'student' | 'teacher') {
     try {
         // Find valid OTP
-        const otpRecord = await prisma.oTP.findFirst({
-            where: {
-                email,
-                code: otp,
-                userType,
-                isVerified: false,
-                expiresAt: { gte: new Date() }
-            },
-            orderBy: { createdAt: 'desc' }
+        const otpRecord = await db.query.otpsTable.findFirst({
+            where: and(
+                eq(otpsTable.email, email),
+                eq(otpsTable.code, otp),
+                eq(otpsTable.userType, userType),
+                eq(otpsTable.isVerified, false),
+                gte(otpsTable.expiresAt, new Date())
+            ),
+            orderBy: [desc(otpsTable.createdAt)]
         });
 
         if (!otpRecord) {
@@ -163,14 +161,14 @@ export async function verifyOTP(email: string, otp: string, userType: 'student' 
         // Get user details
         let user;
         if (userType === 'student') {
-            user = await prisma.student.findUnique({
-                where: { email },
-                select: { id: true, name: true, email: true, isActive: true }
+            user = await db.query.studentsTable.findFirst({
+                where: eq(studentsTable.email, email),
+                columns: { id: true, name: true, email: true, isActive: true }
             });
         } else {
-            user = await prisma.teacher.findUnique({
-                where: { email },
-                select: { id: true, name: true, email: true, isActive: true }
+            user = await db.query.teachersTable.findFirst({
+                where: eq(teachersTable.email, email),
+                columns: { id: true, name: true, email: true, isActive: true }
             });
         }
 
@@ -179,10 +177,9 @@ export async function verifyOTP(email: string, otp: string, userType: 'student' 
         }
 
         // Mark OTP as verified
-        await prisma.oTP.update({
-            where: { id: otpRecord.id },
-            data: { isVerified: true }
-        });
+        await db.update(otpsTable)
+            .set({ isVerified: true })
+            .where(eq(otpsTable.id, otpRecord.id));
 
         // Create session
         const sessionPayload: SessionPayload = {
@@ -255,8 +252,8 @@ export async function logout() {
 export async function createTeacher(name: string, email: string) {
     try {
         // Check if teacher already exists
-        const existing = await prisma.teacher.findUnique({
-            where: { email }
+        const existing = await db.query.teachersTable.findFirst({
+            where: eq(teachersTable.email, email)
         });
 
         if (existing) {
@@ -264,17 +261,14 @@ export async function createTeacher(name: string, email: string) {
         }
 
         // Create teacher
-        const teacher = await prisma.teacher.create({
-            data: {
-                name,
-                email,
-                isActive: true
-            },
-            select: {
-                id: true,
-                name: true,
-                email: true
-            }
+        const [teacher] = await db.insert(teachersTable).values({
+            name,
+            email,
+            isActive: true
+        }).returning({
+            id: teachersTable.id,
+            name: teachersTable.name,
+            email: teachersTable.email
         });
 
         return { success: true, teacher };

@@ -1,23 +1,23 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { institutesTable, timetablesTable } from '@/lib/db/schemas';
+import { eq, asc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 // Institute Actions
 export async function getInstitutes() {
     try {
-        const institutes = await (prisma as any).institute.findMany({
-            include: {
+        const institutes = await db.query.institutesTable.findMany({
+            with: {
                 timetables: {
                     orderBy: [
-                        { day: 'asc' },
-                        { startTime: 'asc' }
+                        asc(timetablesTable.day),
+                        asc(timetablesTable.startTime)
                     ]
                 }
             },
-            orderBy: {
-                name: 'asc'
-            }
+            orderBy: [asc(institutesTable.name)]
         });
 
         return { success: true, data: institutes };
@@ -32,12 +32,10 @@ export async function createInstitute(data: {
     location: string;
 }) {
     try {
-        const institute = await (prisma as any).institute.create({
-            data: {
-                name: data.name,
-                location: data.location,
-            },
-        });
+        const [institute] = await db.insert(institutesTable).values({
+            name: data.name,
+            location: data.location,
+        }).returning();
 
         revalidatePath('/admin/timetable');
         return { success: true, data: institute };
@@ -52,10 +50,13 @@ export async function updateInstitute(id: string, data: {
     location?: string;
 }) {
     try {
-        const institute = await (prisma as any).institute.update({
-            where: { id },
-            data,
-        });
+        const [institute] = await db.update(institutesTable)
+            .set({
+                ...data,
+                updatedAt: new Date(),
+            })
+            .where(eq(institutesTable.id, id))
+            .returning();
 
         revalidatePath('/admin/timetable');
         return { success: true, data: institute };
@@ -67,9 +68,8 @@ export async function updateInstitute(id: string, data: {
 
 export async function deleteInstitute(id: string) {
     try {
-        await (prisma as any).institute.delete({
-            where: { id },
-        });
+        await db.delete(institutesTable)
+            .where(eq(institutesTable.id, id));
 
         revalidatePath('/admin/timetable');
         return { success: true };
@@ -88,15 +88,13 @@ export async function createTimetable(data: {
     academicYear: string;
 }) {
     try {
-        const timetable = await (prisma as any).timetable.create({
-            data: {
-                instituteId: data.instituteId,
-                day: data.day,
-                startTime: data.startTime,
-                endTime: data.endTime,
-                academicYear: data.academicYear,
-            },
-        });
+        const [timetable] = await db.insert(timetablesTable).values({
+            instituteId: data.instituteId,
+            day: data.day,
+            startTime: data.startTime,
+            endTime: data.endTime,
+            academicYear: data.academicYear,
+        }).returning();
 
         revalidatePath('/admin/timetable');
         return { success: true, data: timetable };
@@ -113,10 +111,13 @@ export async function updateTimetable(id: string, data: {
     academicYear?: string;
 }) {
     try {
-        const timetable = await (prisma as any).timetable.update({
-            where: { id },
-            data,
-        });
+        const [timetable] = await db.update(timetablesTable)
+            .set({
+                ...data,
+                updatedAt: new Date(),
+            })
+            .where(eq(timetablesTable.id, id))
+            .returning();
 
         revalidatePath('/admin/timetable');
         return { success: true, data: timetable };
@@ -128,9 +129,8 @@ export async function updateTimetable(id: string, data: {
 
 export async function deleteTimetable(id: string) {
     try {
-        await (prisma as any).timetable.delete({
-            where: { id },
-        });
+        await db.delete(timetablesTable)
+            .where(eq(timetablesTable.id, id));
 
         revalidatePath('/admin/timetable');
         return { success: true };

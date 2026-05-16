@@ -1,21 +1,27 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { classTypesTable, topicsTable } from '@/lib/db/schemas';
+import { eq, and, asc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function getClassTypes(yearId: string) {
     try {
-        const classTypes = await prisma.classType.findMany({
-            where: { yearId },
-            orderBy: { createdAt: 'asc' }, // Order by creation time to keep defaults first usually
-            include: {
-                _count: {
-                    // @ts-ignore
-                    select: { topics: true }
-                }
+        const classTypes = await db.query.classTypesTable.findMany({
+            where: eq(classTypesTable.yearId, yearId),
+            orderBy: [asc(classTypesTable.createdAt)],
+            with: {
+                topics: true
             }
         });
-        return { success: true, data: classTypes };
+
+        // Map to match Prisma's structure for the UI
+        const classTypesWithCount = classTypes.map(ct => ({
+            ...ct,
+            _count: { topics: ct.topics.length }
+        }));
+
+        return { success: true, data: classTypesWithCount };
     } catch (error) {
         console.error('Failed to fetch class types:', error);
         return { success: false, error: 'Failed to fetch class types' };
@@ -24,27 +30,23 @@ export async function getClassTypes(yearId: string) {
 
 export async function createClassType(yearId: string, name: string) {
     try {
-        // Check if this class type already exists for this year (case insensitive)
-        const existing = await prisma.classType.findFirst({
-            where: {
-                yearId,
-                // @ts-ignore
-                name: name
-            }
+        // Check if this class type already exists for this year
+        const existing = await db.query.classTypesTable.findFirst({
+            where: and(
+                eq(classTypesTable.yearId, yearId),
+                eq(classTypesTable.name, name)
+            )
         });
 
         if (existing) {
             return { success: false, error: 'This class type already exists for this year' };
         }
 
-        const newClassType = await prisma.classType.create({
-            data: {
-                // @ts-ignore
-                name,
-                yearId,
-                isActive: true,
-            },
-        });
+        const [newClassType] = await db.insert(classTypesTable).values({
+            name,
+            yearId,
+            isActive: true,
+        }).returning();
 
         revalidatePath(`/admin/classes/${yearId}`);
         return { success: true, data: newClassType };
@@ -56,13 +58,16 @@ export async function createClassType(yearId: string, name: string) {
 
 export async function toggleClassTypeStatus(id: string, newStatus: boolean) {
     try {
-        const classType = await prisma.classType.update({
-            where: { id },
-            data: { isActive: newStatus },
-        });
+        const [updatedClassType] = await db.update(classTypesTable)
+            .set({ 
+                isActive: newStatus,
+                updatedAt: new Date(),
+            })
+            .where(eq(classTypesTable.id, id))
+            .returning();
 
-        revalidatePath(`/admin/classes/${classType.yearId}`);
-        return { success: true, data: classType };
+        revalidatePath(`/admin/classes/${updatedClassType.yearId}`);
+        return { success: true, data: updatedClassType };
     } catch (error) {
         console.error('Failed to toggle class type status:', error);
         return { success: false, error: 'Failed to toggle class type status' };
@@ -71,17 +76,14 @@ export async function toggleClassTypeStatus(id: string, newStatus: boolean) {
 
 export async function getClassTypeById(id: string) {
     try {
-        const classType = await prisma.classType.findUnique({
-            where: { id },
-            include: {
+        const classType = await db.query.classTypesTable.findFirst({
+            where: eq(classTypesTable.id, id),
+            with: {
                 year: true,
-                // @ts-ignore
                 topics: {
-                    orderBy: { order: 'asc' },
-                    include: {
-                        _count: {
-                            select: { resources: true }
-                        }
+                    orderBy: (t, { asc }) => [asc(t.order)],
+                    with: {
+                        resources: true
                     }
                 }
             }
@@ -91,7 +93,16 @@ export async function getClassTypeById(id: string) {
             return { success: false, error: 'Class type not found' };
         }
 
-        return { success: true, data: classType };
+        // Map to match Prisma's structure for the UI
+        const classTypeWithCount = {
+            ...classType,
+            topics: classType.topics.map(topic => ({
+                ...topic,
+                _count: { resources: topic.resources.length }
+            }))
+        };
+
+        return { success: true, data: classTypeWithCount };
     } catch (error) {
         console.error('Failed to fetch class type:', error);
         return { success: false, error: 'Failed to fetch class type' };
@@ -133,33 +144,29 @@ export async function ensureClassTypes(yearId: string) {
         const defaultTypes = ['Theory', 'Revision', 'Paper Class'];
 
         for (const name of defaultTypes) {
-            const existing = await prisma.classType.findFirst({
-                // @ts-ignore
-                where: { yearId, name }
+            const existing = await db.query.classTypesTable.findFirst({
+                where: and(
+                    eq(classTypesTable.yearId, yearId),
+                    eq(classTypesTable.name, name)
+                )
             });
 
             if (!existing) {
-                const newClassType = await prisma.classType.create({
-                    data: {
-                        // @ts-ignore
-                        name,
-                        yearId,
-                        isActive: false, // Create as inactive by default
-                    },
-                });
+                const [newClassType] = await db.insert(classTypesTable).values({
+                    name,
+                    yearId,
+                    isActive: false, // Create as inactive by default
+                }).returning();
 
                 // If creating Theory class, populate default topics
                 if (name === 'Theory') {
                     console.log('Populating default topics for Theory class...');
                     for (let i = 0; i < THEORY_TOPICS.length; i++) {
-                        await prisma.topic.create({
-                            data: {
-                                title: THEORY_TOPICS[i],
-                                classTypeId: newClassType.id,
-                                order: i,
-                                // @ts-ignore
-                                isActive: true
-                            }
+                        await db.insert(topicsTable).values({
+                            title: THEORY_TOPICS[i],
+                            classTypeId: newClassType.id,
+                            order: i,
+                            isActive: true
                         });
                     }
                 }
@@ -175,9 +182,9 @@ export async function ensureClassTypes(yearId: string) {
 
 export async function deleteClassType(id: string) {
     try {
-        const classType = await prisma.classType.delete({
-            where: { id },
-        });
+        const [classType] = await db.delete(classTypesTable)
+            .where(eq(classTypesTable.id, id))
+            .returning();
 
         revalidatePath(`/admin/classes/${classType.yearId}`);
         return { success: true, data: classType };

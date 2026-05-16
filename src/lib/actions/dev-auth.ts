@@ -1,6 +1,25 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { 
+    otpsTable, 
+    teachersTable, 
+    studentsTable, 
+    academicYearsTable, 
+    classTypesTable, 
+    topicsTable, 
+    resourcesTable, 
+    freeResourcesTable, 
+    institutesTable, 
+    testimonialsTable, 
+    hallOfFameTable, 
+    notificationsTable, 
+    olSubjectsTable, 
+    timetablesTable, 
+    coursesTable, 
+    modernFeaturesTable 
+} from '@/lib/db/schemas';
+import { eq, and, gte, desc, count } from 'drizzle-orm';
 import { sendOTPEmail, sendInvitationEmail, sendNotificationEmail } from '@/lib/email';
 import { cookies } from 'next/headers';
 import { SignJWT, jwtVerify, JWTPayload } from 'jose';
@@ -52,25 +71,21 @@ export async function sendDevOTP(email: string, password: string) {
             return { success: false, error: 'Invalid developer credentials' };
         }
 
-        await prisma.oTP.deleteMany({
-            where: {
-                email,
-                userType: 'developer',
-                isVerified: false
-            }
-        });
+        await db.delete(otpsTable).where(and(
+            eq(otpsTable.email, email),
+            eq(otpsTable.userType, 'developer'),
+            eq(otpsTable.isVerified, false)
+        ));
 
         const otpCode = generateOTP();
         const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
-        await prisma.oTP.create({
-            data: {
-                email,
-                code: otpCode,
-                userType: 'developer',
-                expiresAt,
-                isVerified: false
-            }
+        await db.insert(otpsTable).values({
+            email,
+            code: otpCode,
+            userType: 'developer',
+            expiresAt,
+            isVerified: false
         });
 
         const emailResult = await sendOTPEmail({
@@ -95,23 +110,22 @@ export async function verifyDevOTP(email: string, otp: string) {
     try {
         if (email !== DEV_EMAIL) return { success: false, error: 'Invalid request' };
 
-        const otpRecord = await prisma.oTP.findFirst({
-            where: {
-                email,
-                code: otp,
-                userType: 'developer',
-                isVerified: false,
-                expiresAt: { gte: new Date() }
-            },
-            orderBy: { createdAt: 'desc' }
+        const otpRecord = await db.query.otpsTable.findFirst({
+            where: and(
+                eq(otpsTable.email, email),
+                eq(otpsTable.code, otp),
+                eq(otpsTable.userType, 'developer'),
+                eq(otpsTable.isVerified, false),
+                gte(otpsTable.expiresAt, new Date())
+            ),
+            orderBy: [desc(otpsTable.createdAt)]
         });
 
         if (!otpRecord) return { success: false, error: 'Invalid or expired OTP' };
 
-        await prisma.oTP.update({
-            where: { id: otpRecord.id },
-            data: { isVerified: true }
-        });
+        await db.update(otpsTable)
+            .set({ isVerified: true })
+            .where(eq(otpsTable.id, otpRecord.id));
 
         const payload: DevSessionPayload = { role: 'developer', email: DEV_EMAIL };
         const token = await createDevToken(payload);
@@ -149,8 +163,8 @@ export async function getAllTeachers() {
     const session = await getDevSession();
     if (!session) throw new Error('Unauthorized');
 
-    return await prisma.teacher.findMany({
-        orderBy: { createdAt: 'desc' }
+    return await db.query.teachersTable.findMany({
+        orderBy: [desc(teachersTable.createdAt)]
     });
 }
 
@@ -159,12 +173,10 @@ export async function devCreateTeacher(name: string, email: string) {
     if (!session) throw new Error('Unauthorized');
 
     try {
-        const existing = await prisma.teacher.findUnique({ where: { email } });
+        const existing = await db.query.teachersTable.findFirst({ where: eq(teachersTable.email, email) });
         if (existing) return { success: false, error: 'Email already exists' };
 
-        const teacher = await prisma.teacher.create({
-            data: { name, email, isActive: true }
-        });
+        await db.insert(teachersTable).values({ name, email, isActive: true });
 
         // Send onboarding email
         await sendInvitationEmail({
@@ -184,10 +196,9 @@ export async function toggleTeacherStatus(id: string, currentStatus: boolean) {
     if (!session) throw new Error('Unauthorized');
 
     try {
-        await prisma.teacher.update({
-            where: { id },
-            data: { isActive: !currentStatus }
-        });
+        await db.update(teachersTable)
+            .set({ isActive: !currentStatus, updatedAt: new Date() })
+            .where(eq(teachersTable.id, id));
         return { success: true };
     } catch (error) {
         return { success: false, error: 'Database error' };
@@ -217,50 +228,50 @@ export async function getDevAnalytics() {
             courses,
             features
         ] = await Promise.all([
-            prisma.student.count(),
-            prisma.teacher.count(),
-            prisma.academicYear.count(),
-            prisma.classType.count(),
-            prisma.topic.count(),
-            prisma.resource.count(),
-            prisma.freeResource.count(),
-            prisma.institute.count(),
-            prisma.testimonial.count(),
-            prisma.hallOfFame.count(),
-            prisma.notification.count(),
-            prisma.oLSubject.count(),
-            prisma.timetable.count(),
-            prisma.course.count(),
-            prisma.modernFeature.count()
+            db.select({ value: count() }).from(studentsTable),
+            db.select({ value: count() }).from(teachersTable),
+            db.select({ value: count() }).from(academicYearsTable),
+            db.select({ value: count() }).from(classTypesTable),
+            db.select({ value: count() }).from(topicsTable),
+            db.select({ value: count() }).from(resourcesTable),
+            db.select({ value: count() }).from(freeResourcesTable),
+            db.select({ value: count() }).from(institutesTable),
+            db.select({ value: count() }).from(testimonialsTable),
+            db.select({ value: count() }).from(hallOfFameTable),
+            db.select({ value: count() }).from(notificationsTable),
+            db.select({ value: count() }).from(olSubjectsTable),
+            db.select({ value: count() }).from(timetablesTable),
+            db.select({ value: count() }).from(coursesTable),
+            db.select({ value: count() }).from(modernFeaturesTable)
         ]);
 
         // Get student status breakdown
         const [activeStudents, inactiveStudents] = await Promise.all([
-            prisma.student.count({ where: { isActive: true } }),
-            prisma.student.count({ where: { isActive: false } })
+            db.select({ value: count() }).from(studentsTable).where(eq(studentsTable.isActive, true)),
+            db.select({ value: count() }).from(studentsTable).where(eq(studentsTable.isActive, false))
         ]);
 
         return {
             counts: {
-                students,
-                teachers,
-                academicYears,
-                classTypes,
-                topics,
-                resources,
-                freeResources,
-                institutes,
-                testimonials,
-                hallOfFame,
-                notifications,
-                olSubjects,
-                timetables,
-                courses,
-                features
+                students: students[0].value,
+                teachers: teachers[0].value,
+                academicYears: academicYears[0].value,
+                classTypes: classTypes[0].value,
+                topics: topics[0].value,
+                resources: resources[0].value,
+                freeResources: freeResources[0].value,
+                institutes: institutes[0].value,
+                testimonials: testimonials[0].value,
+                hallOfFame: hallOfFame[0].value,
+                notifications: notifications[0].value,
+                olSubjects: olSubjects[0].value,
+                timetables: timetables[0].value,
+                courses: courses[0].value,
+                features: features[0].value
             },
             studentsStatus: {
-                active: activeStudents,
-                inactive: inactiveStudents
+                active: activeStudents[0].value,
+                inactive: inactiveStudents[0].value
             }
         };
     } catch (error) {
@@ -274,8 +285,8 @@ export async function getDevNotifications() {
     const session = await getDevSession();
     if (!session) throw new Error('Unauthorized');
 
-    return await prisma.notification.findMany({
-        orderBy: { createdAt: 'desc' }
+    return await db.query.notificationsTable.findMany({
+        orderBy: [desc(notificationsTable.createdAt)]
     });
 }
 
@@ -289,20 +300,18 @@ export async function devCreateNotification(data: {
     if (!session) throw new Error('Unauthorized');
 
     try {
-        await prisma.notification.create({
-            data: {
-                type: data.type,
-                title: data.title,
-                message: data.message,
-                priority: data.priority,
-                isRead: false
-            }
+        await db.insert(notificationsTable).values({
+            type: data.type,
+            title: data.title,
+            message: data.message,
+            priority: data.priority,
+            isRead: false
         });
 
         // Broadcast emails to all teachers
-        const teachers = await prisma.teacher.findMany({
-            where: { isActive: true },
-            select: { email: true, name: true }
+        const teachers = await db.query.teachersTable.findMany({
+            where: eq(teachersTable.isActive, true),
+            columns: { email: true, name: true }
         });
 
         // Send emails in parallel but settled so one failure doesn't stop others
@@ -331,9 +340,7 @@ export async function devDeleteNotification(id: string) {
     if (!session) throw new Error('Unauthorized');
 
     try {
-        await prisma.notification.delete({
-            where: { id }
-        });
+        await db.delete(notificationsTable).where(eq(notificationsTable.id, id));
         return { success: true };
     } catch (error) {
         return { success: false, error: 'Database error' };

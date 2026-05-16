@@ -35,7 +35,7 @@ import { ModernFeaturesPreview } from '@/components/landing/preview/ModernFeatur
 import { TestimonialsPreview } from '@/components/landing/preview/TestimonialsPreview';
 
 import { ContactPreview } from '@/components/landing/preview/ContactPreview';
-import { Testimonial } from '@prisma/client';
+import { Testimonial } from '@/lib/db/schemas';
 
 export default function ContentManagementPage() {
     const [activeTab, setActiveTab] = useState('general');

@@ -1,7 +1,6 @@
-
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { db } from '../lib/db';
+import { landingPageContentTable } from '../lib/db/schemas';
+import { eq } from 'drizzle-orm';
 
 const DEFAULT_BANNERS = [
     {
@@ -41,20 +40,25 @@ const DEFAULT_BANNERS = [
 async function main() {
     console.log('Seeding banner data...');
     try {
-        await prisma.landingPageContent.upsert({
-            where: { section: 'banners' },
-            update: { content: DEFAULT_BANNERS },
-            create: {
-                section: 'banners',
-                content: DEFAULT_BANNERS
-            }
+        const existing = await db.query.landingPageContentTable.findFirst({
+            where: eq(landingPageContentTable.section, 'banners')
         });
+
+        if (existing) {
+            await db.update(landingPageContentTable)
+                .set({ content: DEFAULT_BANNERS })
+                .where(eq(landingPageContentTable.section, 'banners'));
+        } else {
+            await db.insert(landingPageContentTable)
+                .values({
+                    section: 'banners',
+                    content: DEFAULT_BANNERS
+                });
+        }
         console.log('Successfully seeded banner data!');
     } catch (error) {
         console.error('Error seeding data:', error);
         process.exit(1);
-    } finally {
-        await prisma.$disconnect();
     }
 }
 

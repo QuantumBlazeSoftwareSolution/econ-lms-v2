@@ -1,35 +1,34 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { resourcesTable, topicsTable } from '@/lib/db/schemas';
+import { eq, isNull, desc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { ResourceType } from '@prisma/client';
 
 export async function createResource(data: {
     topicId?: string | null;
     title: string;
-    type: ResourceType;
+    type: "VIDEO" | "PDF" | "PAST_PAPER" | "QUIZ";
     url: string;
     description?: string;
 }) {
     try {
-        const resource = await (prisma as any).resource.create({
-            data: {
-                title: data.title,
-                type: data.type,
-                url: data.url,
-                description: data.description,
-                topicId: data.topicId || null,
-            },
-        });
+        const [resource] = await db.insert(resourcesTable).values({
+            title: data.title,
+            type: data.type,
+            url: data.url,
+            description: data.description,
+            topicId: data.topicId || null,
+        }).returning();
 
         // Revalidate paths
         if (data.topicId) {
             // Get hierarchy for topic-based resources
-            const topic = await (prisma as any).topic.findUnique({
-                where: { id: data.topicId },
-                include: {
+            const topic = await db.query.topicsTable.findFirst({
+                where: eq(topicsTable.id, data.topicId),
+                with: {
                     classType: {
-                        select: { yearId: true, id: true }
+                        columns: { yearId: true, id: true }
                     }
                 }
             });
@@ -51,33 +50,36 @@ export async function createResource(data: {
 
 export async function updateResource(id: string, data: {
     title: string;
-    type: ResourceType;
+    type: "VIDEO" | "PDF" | "PAST_PAPER" | "QUIZ";
     url: string;
     description?: string;
 }) {
     try {
-        const resource = await (prisma as any).resource.update({
-            where: { id },
-            data: {
+        const [resource] = await db.update(resourcesTable)
+            .set({
                 title: data.title,
                 type: data.type,
                 url: data.url,
                 description: data.description,
-            },
-        });
+                updatedAt: new Date(),
+            })
+            .where(eq(resourcesTable.id, id))
+            .returning();
 
         // Get hierarchy for revalidation
-        const topic = await (prisma as any).topic.findUnique({
-            where: { id: resource.topicId },
-            include: {
-                classType: {
-                    select: { yearId: true, id: true }
+        if (resource.topicId) {
+            const topic = await db.query.topicsTable.findFirst({
+                where: eq(topicsTable.id, resource.topicId),
+                with: {
+                    classType: {
+                        columns: { yearId: true, id: true }
+                    }
                 }
-            }
-        });
+            });
 
-        if (topic) {
-            revalidatePath(`/admin/classes/${topic.classType.yearId}/${topic.classType.id}/${resource.topicId}`);
+            if (topic) {
+                revalidatePath(`/admin/classes/${topic.classType.yearId}/${topic.classType.id}/${resource.topicId}`);
+            }
         }
 
         return { success: true, data: resource };
@@ -89,14 +91,13 @@ export async function updateResource(id: string, data: {
 
 export async function deleteResource(id: string) {
     try {
-        const resource = await (prisma as any).resource.findUnique({
-            where: { id },
-            include: {
+        const resource = await db.query.resourcesTable.findFirst({
+            where: eq(resourcesTable.id, id),
+            with: {
                 topic: {
-                    include: {
-                        // @ts-ignore
+                    with: {
                         classType: {
-                            select: { yearId: true, id: true }
+                            columns: { yearId: true, id: true }
                         }
                     }
                 }
@@ -107,9 +108,8 @@ export async function deleteResource(id: string) {
             return { success: false, error: 'Resource not found' };
         }
 
-        await (prisma as any).resource.delete({
-            where: { id },
-        });
+        await db.delete(resourcesTable)
+            .where(eq(resourcesTable.id, id));
 
         // Revalidate appropriate path
         if (resource.topicId && resource.topic) {
@@ -127,13 +127,9 @@ export async function deleteResource(id: string) {
 
 export async function getFreeResources() {
     try {
-        const resources = await (prisma as any).resource.findMany({
-            where: {
-                topicId: null
-            },
-            orderBy: {
-                createdAt: 'desc'
-            }
+        const resources = await db.query.resourcesTable.findMany({
+            where: isNull(resourcesTable.topicId),
+            orderBy: [desc(resourcesTable.createdAt)]
         });
 
         return { success: true, data: resources };

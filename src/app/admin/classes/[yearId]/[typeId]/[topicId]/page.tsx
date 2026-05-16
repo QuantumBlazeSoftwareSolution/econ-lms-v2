@@ -12,7 +12,7 @@ import { VideoPlayer } from '@/components/VideoPlayer';
 import { getTopicById } from '@/lib/actions/topic';
 import { createResource, updateResource, deleteResource } from '@/lib/actions/resource';
 import { uploadFile } from '@/lib/actions/upload';
-import { ResourceType } from '@prisma/client';
+import { ResourceType } from '@/lib/db/schemas';
 
 interface Resource {
     id: string;

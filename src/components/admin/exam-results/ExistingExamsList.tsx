@@ -8,17 +8,17 @@ import { Input } from '@/components/ui/input';
 interface ExamMark {
   id: number;
   marks: string;
-  index: {
+  studentIndex: {
     id: number;
-    index_no: string;
-    student_name: string;  
+    indexNo: string;
+    studentName: string;  
   };
 }
 
 interface Exam {
   id: number;
   title: string;
-  exam_date: Date | string;
+  examDate: Date | string;
   desc: string;
   marks: ExamMark[];
 }
@@ -48,7 +48,7 @@ export function ExistingExamsList({
     !searchQuery ||
     exam.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     exam.desc.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    exam.marks.some(m => m.index.index_no.includes(searchQuery))
+    exam.marks.some(m => m.studentIndex.indexNo.includes(searchQuery))
   );
 
   return (
@@ -102,7 +102,7 @@ export function ExistingExamsList({
                       </div>
                       <div className="flex items-center gap-3 text-sm text-gray-500">
                         <Calendar className="w-4 h-4" />
-                        <span>{new Date(exam.exam_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                        <span>{new Date(exam.examDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                         <span className="w-1 h-1 rounded-full bg-gray-300" />
                         <span>{exam.marks.length} student{exam.marks.length !== 1 ? 's' : ''}</span>
                         {exam.desc && <><span className="w-1 h-1 rounded-full bg-gray-300" /><span className="truncate max-w-[200px]">{exam.desc}</span></>}
@@ -151,10 +151,10 @@ export function ExistingExamsList({
                                       <div className="space-y-0.5">
                                         <div className="flex items-center gap-2">
                                           <Hash className="w-3 h-3 text-gray-400" />
-                                          {mark.index.index_no}
+                                          {mark.studentIndex.indexNo}
                                         </div>
-                                        {mark.index.student_name && (
-                                          <p className="text-xs text-gray-500 ml-5">{mark.index.student_name}</p>
+                                        {mark.studentIndex.studentName && (
+                                          <p className="text-xs text-gray-500 ml-5">{mark.studentIndex.studentName}</p>
                                         )}
                                       </div>
                                     </td>

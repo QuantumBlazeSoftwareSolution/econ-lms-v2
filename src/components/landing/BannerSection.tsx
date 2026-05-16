@@ -11,7 +11,7 @@ const DEFAULT_BANNERS = [
         subtitle: "Admissions Now Open",
         description: "Join the most comprehensive Economics theory class in Sri Lanka.",
         color: "from-yellow-600 to-amber-800",
-        image: "https://placehold.co/1920x600/1a1a1a/D4AF37/png?text=2027+Theory+Class+Started"
+        image: "/uploads/banner-slide-1-1765892755649.jpg"
     },
     {
         id: 2,
@@ -19,7 +19,7 @@ const DEFAULT_BANNERS = [
         subtitle: "Fast Track Your 'A'",
         description: "Intensive revision sessions focusing on past papers and model questions.",
         color: "from-blue-900 to-slate-900",
-        image: "https://placehold.co/1920x600/0f172a/3b82f6/png?text=Revision+%26+Paper+Class"
+        image: "/uploads/banner-slide-2.jpg"
     },
     {
         id: 3,
@@ -27,7 +27,7 @@ const DEFAULT_BANNERS = [
         subtitle: "Register Free",
         description: "Experience the quality of our teaching before you commit.",
         color: "from-emerald-900 to-green-950",
-        image: "https://placehold.co/1920x600/064e3b/10b981/png?text=Free+Seminar+Series"
+        image: "/uploads/banner-slide-3-1765892510556.jpg"
     },
     {
         id: 4,
@@ -35,7 +35,7 @@ const DEFAULT_BANNERS = [
         subtitle: "Learn Anywhere",
         description: "Download our new mobile app for seamless learning on the go.",
         color: "from-purple-900 to-indigo-950",
-        image: "https://placehold.co/1920x600/312e81/818cf8/png?text=Download+Mobile+App"
+        image: "/uploads/banner-slide-4-1765892510571.webp"
     }
 ];
 

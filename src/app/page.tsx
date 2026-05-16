@@ -11,27 +11,29 @@ import { ModernFeaturesSection } from "@/components/landing/ModernFeaturesSectio
 import { TestimonialsSection } from "@/components/landing/TestimonialsSection";
 import { FooterSection } from "@/components/landing/FooterSection";
 import { ExamResultsTeaser } from "@/components/landing/exam-results/ExamResultsTeaser";
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
+import { academicYearsTable, institutesTable, timetablesTable } from "@/lib/db/schemas";
+import { eq, asc } from "drizzle-orm";
 import { getLandingPageContent } from "@/lib/actions/content";
 
 export const dynamic = 'force-dynamic';
 
 export default async function Home() {
-  const years = await prisma.academicYear.findMany({
-    where: { isActive: true },
-    orderBy: { year: "asc" },
-    include: {
+  const years = await db.query.academicYearsTable.findMany({
+    where: eq(academicYearsTable.isActive, true),
+    orderBy: [asc(academicYearsTable.year)],
+    with: {
       classTypes: {
-        where: { isActive: true },
-        select: { name: true }
+        where: (ct, { eq }) => eq(ct.isActive, true),
+        columns: { name: true }
       }
     }
   });
 
-  const institutes = await prisma.institute.findMany({
-    include: {
+  const institutes = await db.query.institutesTable.findMany({
+    with: {
       timetables: {
-        orderBy: { day: 'asc' }
+        orderBy: [asc(timetablesTable.day)]
       }
     }
   });

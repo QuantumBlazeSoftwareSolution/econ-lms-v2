@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { getFreeResources } from '@/lib/actions/freeResource';
 import { incrementFreeResourceView } from '@/lib/actions/freeResource';
 import { VideoPlayer } from '@/components/VideoPlayer';
-import { ResourceType } from '@prisma/client';
+import { ResourceType } from '@/lib/db/schemas';
 
 interface Resource {
     id: string;

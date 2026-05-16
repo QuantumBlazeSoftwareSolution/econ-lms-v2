@@ -1,21 +1,27 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { topicsTable, classTypesTable } from '@/lib/db/schemas';
+import { eq, desc, asc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function getTopics(classTypeId: string) {
     try {
-        const topics = await (prisma as any).topic.findMany({
-            where: { classTypeId },
-            orderBy: { order: 'asc' },
-            include: {
-                _count: {
-                    // @ts-ignore
-                    select: { resources: true }
-                }
+        const topics = await db.query.topicsTable.findMany({
+            where: eq(topicsTable.classTypeId, classTypeId),
+            orderBy: [asc(topicsTable.order)],
+            with: {
+                resources: true
             }
         });
-        return { success: true, data: topics };
+        
+        // Map to match Prisma's structure for the UI
+        const topicsWithCount = topics.map(topic => ({
+            ...topic,
+            _count: { resources: topic.resources.length }
+        }));
+
+        return { success: true, data: topicsWithCount };
     } catch (error) {
         console.error('Failed to fetch topics:', error);
         return { success: false, error: 'Failed to fetch topics' };
@@ -30,27 +36,25 @@ export async function createTopic(data: {
 }) {
     try {
         // Get highest order to append to end
-        const lastTopic = await (prisma as any).topic.findFirst({
-            where: { classTypeId: data.classTypeId },
-            orderBy: { order: 'desc' }
+        const lastTopic = await db.query.topicsTable.findFirst({
+            where: eq(topicsTable.classTypeId, data.classTypeId),
+            orderBy: [desc(topicsTable.order)]
         });
 
         const newOrder = lastTopic ? lastTopic.order + 1 : 0;
 
-        const topic = await (prisma as any).topic.create({
-            data: {
-                title: data.title,
-                description: data.description,
-                classTypeId: data.classTypeId,
-                order: newOrder,
-                isActive: data.isActive ?? true
-            }
-        });
+        const [topic] = await db.insert(topicsTable).values({
+            title: data.title,
+            description: data.description,
+            classTypeId: data.classTypeId,
+            order: newOrder,
+            isActive: data.isActive ?? true
+        }).returning();
 
         // Get yearId for revalidation path construction
-        const classType = await prisma.classType.findUnique({
-            where: { id: data.classTypeId },
-            select: { yearId: true }
+        const classType = await db.query.classTypesTable.findFirst({
+            where: eq(classTypesTable.id, data.classTypeId),
+            columns: { yearId: true }
         });
 
         if (classType) {
@@ -70,19 +74,20 @@ export async function updateTopic(id: string, data: {
     isActive?: boolean;
 }) {
     try {
-        const topic = await (prisma as any).topic.update({
-            where: { id },
-            data: {
+        const [topic] = await db.update(topicsTable)
+            .set({
                 title: data.title,
                 description: data.description,
-                isActive: data.isActive
-            }
-        });
+                isActive: data.isActive,
+                updatedAt: new Date(),
+            })
+            .where(eq(topicsTable.id, id))
+            .returning();
 
         // Get hierarchy for revalidation
-        const classType = await prisma.classType.findUnique({
-            where: { id: topic.classTypeId },
-            select: { yearId: true }
+        const classType = await db.query.classTypesTable.findFirst({
+            where: eq(classTypesTable.id, topic.classTypeId),
+            columns: { yearId: true }
         });
 
         if (classType) {
@@ -98,22 +103,21 @@ export async function updateTopic(id: string, data: {
 
 export async function deleteTopic(id: string) {
     try {
-        const topic = await prisma.topic.findUnique({
-            where: { id },
-            select: { classTypeId: true }
+        const topic = await db.query.topicsTable.findFirst({
+            where: eq(topicsTable.id, id),
+            columns: { classTypeId: true }
         });
 
         if (!topic) {
             return { success: false, error: 'Topic not found' };
         }
 
-        await (prisma as any).topic.delete({
-            where: { id }
-        });
+        await db.delete(topicsTable)
+            .where(eq(topicsTable.id, id));
 
-        const classType = await prisma.classType.findUnique({
-            where: { id: topic.classTypeId },
-            select: { yearId: true }
+        const classType = await db.query.classTypesTable.findFirst({
+            where: eq(classTypesTable.id, topic.classTypeId),
+            columns: { yearId: true }
         });
 
         if (classType) {
@@ -129,18 +133,16 @@ export async function deleteTopic(id: string) {
 
 export async function getTopicById(id: string) {
     try {
-        const topic = await prisma.topic.findUnique({
-            where: { id },
-            include: {
-                // @ts-ignore
+        const topic = await db.query.topicsTable.findFirst({
+            where: eq(topicsTable.id, id),
+            with: {
                 classType: {
-                    include: {
+                    with: {
                         year: true
                     }
                 },
-                // @ts-ignore
                 resources: {
-                    orderBy: { createdAt: 'desc' }
+                    orderBy: (t, { desc }) => [desc(t.createdAt)]
                 }
             }
         });

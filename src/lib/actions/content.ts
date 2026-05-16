@@ -1,6 +1,16 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { 
+    landingPageContentTable, 
+    testimonialsTable, 
+    modernFeaturesTable, 
+    coursesTable, 
+    institutesTable, 
+    timetablesTable, 
+    freeResourcesTable 
+} from '@/lib/db/schemas';
+import { eq, asc, desc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 // --- Landing Page Content ---
@@ -8,12 +18,12 @@ import { revalidatePath } from 'next/cache';
 export async function getLandingPageContent(section?: string) {
     try {
         if (section) {
-            const content = await prisma.landingPageContent.findUnique({
-                where: { section },
+            const content = await db.query.landingPageContentTable.findFirst({
+                where: eq(landingPageContentTable.section, section),
             });
             return { success: true, data: content?.content };
         } else {
-            const allContent = await prisma.landingPageContent.findMany();
+            const allContent = await db.query.landingPageContentTable.findMany();
             const result: any = {};
             allContent.forEach(item => {
                 result[item.section] = item.content;
@@ -28,11 +38,18 @@ export async function getLandingPageContent(section?: string) {
 
 export async function updateLandingPageContent(section: string, content: any) {
     try {
-        await prisma.landingPageContent.upsert({
-            where: { section },
-            update: { content },
-            create: { section, content },
+        const existing = await db.query.landingPageContentTable.findFirst({
+            where: eq(landingPageContentTable.section, section),
         });
+
+        if (existing) {
+            await db.update(landingPageContentTable)
+                .set({ content, updatedAt: new Date() })
+                .where(eq(landingPageContentTable.section, section));
+        } else {
+            await db.insert(landingPageContentTable).values({ section, content });
+        }
+
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -43,14 +60,21 @@ export async function updateLandingPageContent(section: string, content: any) {
 
 export async function updateAllLandingPageContent(data: { [key: string]: any }) {
     try {
-        const promises = Object.keys(data).map(section =>
-            prisma.landingPageContent.upsert({
-                where: { section },
-                update: { content: data[section] },
-                create: { section, content: data[section] },
-            })
-        );
-        await Promise.all(promises);
+        await db.transaction(async (tx) => {
+            for (const section of Object.keys(data)) {
+                const existing = await tx.query.landingPageContentTable.findFirst({
+                    where: eq(landingPageContentTable.section, section),
+                });
+
+                if (existing) {
+                    await tx.update(landingPageContentTable)
+                        .set({ content: data[section], updatedAt: new Date() })
+                        .where(eq(landingPageContentTable.section, section));
+                } else {
+                    await tx.insert(landingPageContentTable).values({ section, content: data[section] });
+                }
+            }
+        });
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -63,8 +87,8 @@ export async function updateAllLandingPageContent(data: { [key: string]: any }) 
 
 export async function getTestimonials() {
     try {
-        const testimonials = await prisma.testimonial.findMany({
-            orderBy: { createdAt: 'desc' },
+        const testimonials = await db.query.testimonialsTable.findMany({
+            orderBy: [desc(testimonialsTable.createdAt)],
         });
         return { success: true, data: testimonials };
     } catch (error) {
@@ -75,11 +99,9 @@ export async function getTestimonials() {
 
 export async function createTestimonial(data: { name: string; role: string; content: string; imageUrl?: string; rating?: number; institute?: string }) {
     try {
-        await prisma.testimonial.create({
-            data: {
-                ...data,
-                rating: data.rating || 5,
-            },
+        await db.insert(testimonialsTable).values({
+            ...data,
+            rating: data.rating || 5,
         });
         revalidatePath('/');
         return { success: true };
@@ -91,10 +113,9 @@ export async function createTestimonial(data: { name: string; role: string; cont
 
 export async function updateTestimonial(id: string, data: { name?: string; role?: string; content?: string; imageUrl?: string; rating?: number; institute?: string; isActive?: boolean }) {
     try {
-        await prisma.testimonial.update({
-            where: { id },
-            data,
-        });
+        await db.update(testimonialsTable)
+            .set({ ...data, updatedAt: new Date() })
+            .where(eq(testimonialsTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -105,9 +126,8 @@ export async function updateTestimonial(id: string, data: { name?: string; role?
 
 export async function deleteTestimonial(id: string) {
     try {
-        await prisma.testimonial.delete({
-            where: { id },
-        });
+        await db.delete(testimonialsTable)
+            .where(eq(testimonialsTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -120,8 +140,8 @@ export async function deleteTestimonial(id: string) {
 
 export async function getModernFeatures() {
     try {
-        const features = await prisma.modernFeature.findMany({
-            orderBy: { order: 'asc' },
+        const features = await db.query.modernFeaturesTable.findMany({
+            orderBy: [asc(modernFeaturesTable.order)],
         });
         return { success: true, data: features };
     } catch (error) {
@@ -132,9 +152,7 @@ export async function getModernFeatures() {
 
 export async function createModernFeature(data: { title: string; description: string; icon: string; color?: string; order?: number }) {
     try {
-        await prisma.modernFeature.create({
-            data,
-        });
+        await db.insert(modernFeaturesTable).values(data);
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -145,10 +163,9 @@ export async function createModernFeature(data: { title: string; description: st
 
 export async function updateModernFeature(id: string, data: { title?: string; description?: string; icon?: string; color?: string; order?: number; isActive?: boolean }) {
     try {
-        await prisma.modernFeature.update({
-            where: { id },
-            data,
-        });
+        await db.update(modernFeaturesTable)
+            .set({ ...data, updatedAt: new Date() })
+            .where(eq(modernFeaturesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -159,9 +176,8 @@ export async function updateModernFeature(id: string, data: { title?: string; de
 
 export async function deleteModernFeature(id: string) {
     try {
-        await prisma.modernFeature.delete({
-            where: { id },
-        });
+        await db.delete(modernFeaturesTable)
+            .where(eq(modernFeaturesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -174,8 +190,8 @@ export async function deleteModernFeature(id: string) {
 
 export async function getCourses() {
     try {
-        const courses = await prisma.course.findMany({
-            orderBy: { order: 'asc' },
+        const courses = await db.query.coursesTable.findMany({
+            orderBy: [asc(coursesTable.order)],
         });
         return { success: true, data: courses };
     } catch (error) {
@@ -186,9 +202,7 @@ export async function getCourses() {
 
 export async function createCourse(data: { year: string; title: string; status: string; description: string; schedule: string; color: string; order?: number }) {
     try {
-        await prisma.course.create({
-            data,
-        });
+        await db.insert(coursesTable).values(data);
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -199,10 +213,9 @@ export async function createCourse(data: { year: string; title: string; status: 
 
 export async function updateCourse(id: string, data: { year?: string; title?: string; status?: string; description?: string; schedule?: string; color?: string; order?: number; isActive?: boolean }) {
     try {
-        await prisma.course.update({
-            where: { id },
-            data,
-        });
+        await db.update(coursesTable)
+            .set({ ...data, updatedAt: new Date() })
+            .where(eq(coursesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -213,9 +226,8 @@ export async function updateCourse(id: string, data: { year?: string; title?: st
 
 export async function deleteCourse(id: string) {
     try {
-        await prisma.course.delete({
-            where: { id },
-        });
+        await db.delete(coursesTable)
+            .where(eq(coursesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -228,9 +240,9 @@ export async function deleteCourse(id: string) {
 
 export async function getInstitutes() {
     try {
-        const institutes = await prisma.institute.findMany({
-            include: { timetables: true },
-            orderBy: { createdAt: 'asc' },
+        const institutes = await db.query.institutesTable.findMany({
+            with: { timetables: true },
+            orderBy: [asc(institutesTable.createdAt)],
         });
         return { success: true, data: institutes };
     } catch (error) {
@@ -241,9 +253,7 @@ export async function getInstitutes() {
 
 export async function createInstitute(data: { name: string; location: string }) {
     try {
-        await prisma.institute.create({
-            data,
-        });
+        await db.insert(institutesTable).values(data);
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -254,10 +264,9 @@ export async function createInstitute(data: { name: string; location: string }) 
 
 export async function updateInstitute(id: string, data: { name?: string; location?: string }) {
     try {
-        await prisma.institute.update({
-            where: { id },
-            data,
-        });
+        await db.update(institutesTable)
+            .set({ ...data, updatedAt: new Date() })
+            .where(eq(institutesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -268,9 +277,8 @@ export async function updateInstitute(id: string, data: { name?: string; locatio
 
 export async function deleteInstitute(id: string) {
     try {
-        await prisma.institute.delete({
-            where: { id },
-        });
+        await db.delete(institutesTable)
+            .where(eq(institutesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -281,9 +289,7 @@ export async function deleteInstitute(id: string) {
 
 export async function createTimetable(data: { instituteId: string; day: string; startTime: string; endTime: string; academicYear: string }) {
     try {
-        await prisma.timetable.create({
-            data,
-        });
+        await db.insert(timetablesTable).values(data);
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -294,9 +300,8 @@ export async function createTimetable(data: { instituteId: string; day: string; 
 
 export async function deleteTimetable(id: string) {
     try {
-        await prisma.timetable.delete({
-            where: { id },
-        });
+        await db.delete(timetablesTable)
+            .where(eq(timetablesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -309,8 +314,8 @@ export async function deleteTimetable(id: string) {
 
 export async function getFreeResources() {
     try {
-        const resources = await prisma.freeResource.findMany({
-            orderBy: { createdAt: 'desc' },
+        const resources = await db.query.freeResourcesTable.findMany({
+            orderBy: [desc(freeResourcesTable.createdAt)],
         });
         return { success: true, data: resources };
     } catch (error) {
@@ -321,9 +326,7 @@ export async function getFreeResources() {
 
 export async function createFreeResource(data: { title: string; type: 'VIDEO' | 'PDF' | 'PAST_PAPER' | 'QUIZ'; url: string; description?: string }) {
     try {
-        await prisma.freeResource.create({
-            data,
-        });
+        await db.insert(freeResourcesTable).values(data);
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -334,10 +337,9 @@ export async function createFreeResource(data: { title: string; type: 'VIDEO' | 
 
 export async function updateFreeResource(id: string, data: { title?: string; type?: 'VIDEO' | 'PDF' | 'PAST_PAPER' | 'QUIZ'; url?: string; description?: string }) {
     try {
-        await prisma.freeResource.update({
-            where: { id },
-            data,
-        });
+        await db.update(freeResourcesTable)
+            .set({ ...data, updatedAt: new Date() })
+            .where(eq(freeResourcesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {
@@ -348,9 +350,8 @@ export async function updateFreeResource(id: string, data: { title?: string; typ
 
 export async function deleteFreeResource(id: string) {
     try {
-        await prisma.freeResource.delete({
-            where: { id },
-        });
+        await db.delete(freeResourcesTable)
+            .where(eq(freeResourcesTable.id, id));
         revalidatePath('/');
         return { success: true };
     } catch (error) {

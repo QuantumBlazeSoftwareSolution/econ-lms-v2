@@ -1,6 +1,8 @@
 "use server";
 
-import { prisma } from "@/lib/prisma";
+import { db } from "@/lib/db";
+import { notificationsTable } from "@/lib/db/schemas";
+import { eq, and, desc, count } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export type NotificationPriority = "low" | "normal" | "high" | "urgent";
@@ -8,13 +10,13 @@ export type NotificationType = "payment" | "company" | "system" | "student";
 
 export async function getNotifications(filter?: { type?: string; isRead?: boolean }) {
     try {
-        const where: any = {};
-        if (filter?.type) where.type = filter.type;
-        if (filter?.isRead !== undefined) where.isRead = filter.isRead;
+        const whereClauses = [];
+        if (filter?.type) whereClauses.push(eq(notificationsTable.type, filter.type));
+        if (filter?.isRead !== undefined) whereClauses.push(eq(notificationsTable.isRead, filter.isRead));
 
-        const notifications = await prisma.notification.findMany({
-            where,
-            orderBy: { createdAt: "desc" },
+        const notifications = await db.query.notificationsTable.findMany({
+            where: whereClauses.length > 0 ? and(...whereClauses) : undefined,
+            orderBy: [desc(notificationsTable.createdAt)],
         });
         return { success: true, data: notifications };
     } catch (error) {
@@ -25,11 +27,9 @@ export async function getNotifications(filter?: { type?: string; isRead?: boolea
 
 export async function getNotificationTypes() {
     try {
-        const types = await prisma.notification.groupBy({
-            by: ['type'],
-            _count: true
-        });
-        return { success: true, data: types.map(t => t.type) };
+        const res = await db.selectDistinct({ type: notificationsTable.type })
+            .from(notificationsTable);
+        return { success: true, data: res.map(t => t.type) };
     } catch (error) {
         console.error("Error fetching notification types:", error);
         return { success: false, error: "Failed to fetch types" };
@@ -38,10 +38,10 @@ export async function getNotificationTypes() {
 
 export async function getUnreadCount() {
     try {
-        const count = await prisma.notification.count({
-            where: { isRead: false },
-        });
-        return { success: true, count };
+        const [res] = await db.select({ value: count() })
+            .from(notificationsTable)
+            .where(eq(notificationsTable.isRead, false));
+        return { success: true, count: res.value };
     } catch (error) {
         console.error("Error fetching unread count:", error);
         return { success: false, error: "Failed to fetch unread count" };
@@ -50,10 +50,9 @@ export async function getUnreadCount() {
 
 export async function markAsRead(id: string) {
     try {
-        await prisma.notification.update({
-            where: { id },
-            data: { isRead: true },
-        });
+        await db.update(notificationsTable)
+            .set({ isRead: true, updatedAt: new Date() })
+            .where(eq(notificationsTable.id, id));
         revalidatePath("/admin/notifications");
         return { success: true };
     } catch (error) {
@@ -64,10 +63,9 @@ export async function markAsRead(id: string) {
 
 export async function markAsUnread(id: string) {
     try {
-        await prisma.notification.update({
-            where: { id },
-            data: { isRead: false },
-        });
+        await db.update(notificationsTable)
+            .set({ isRead: false, updatedAt: new Date() })
+            .where(eq(notificationsTable.id, id));
         revalidatePath("/admin/notifications");
         return { success: true };
     } catch (error) {
@@ -78,10 +76,9 @@ export async function markAsUnread(id: string) {
 
 export async function markAllAsRead() {
     try {
-        await prisma.notification.updateMany({
-            where: { isRead: false },
-            data: { isRead: true },
-        });
+        await db.update(notificationsTable)
+            .set({ isRead: true, updatedAt: new Date() })
+            .where(eq(notificationsTable.isRead, false));
         revalidatePath("/admin/notifications");
         return { success: true };
     } catch (error) {
@@ -99,17 +96,16 @@ export async function createNotification(data: {
     metadata?: any;
 }) {
     try {
-        const notification = await prisma.notification.create({
-            data: {
-                type: data.type,
-                title: data.title,
-                message: data.message,
-                priority: data.priority || "normal",
-                userId: data.userId,
-                metadata: data.metadata,
-                isRead: false,
-            },
-        });
+        const [notification] = await db.insert(notificationsTable).values({
+            type: data.type,
+            title: data.title,
+            message: data.message,
+            priority: data.priority || "normal",
+            userId: data.userId,
+            metadata: data.metadata,
+            isRead: false,
+        }).returning();
+
         revalidatePath("/admin/notifications");
         return { success: true, data: notification };
     } catch (error) {
@@ -120,9 +116,8 @@ export async function createNotification(data: {
 
 export async function deleteNotification(id: string) {
     try {
-        await prisma.notification.delete({
-            where: { id },
-        });
+        await db.delete(notificationsTable)
+            .where(eq(notificationsTable.id, id));
         revalidatePath("/admin/notifications");
         return { success: true };
     } catch (error) {

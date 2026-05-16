@@ -9,7 +9,7 @@ import { Navbar } from '@/components/Navbar';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { FooterSection } from '@/components/landing/FooterSection';
 import { getFreeResources } from '@/lib/actions/freeResource';
-import { ResourceType } from '@prisma/client';
+import { ResourceType } from '@/lib/db/schemas';
 
 interface OLSubject {
     id: string;

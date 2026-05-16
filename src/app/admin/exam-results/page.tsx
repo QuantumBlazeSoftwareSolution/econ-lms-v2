@@ -17,17 +17,17 @@ interface ExamEntry {
 interface ExamMark {
   id: number;
   marks: string;
-  index: {
+  studentIndex: {
     id: number;
-    index_no: string;
-    student_name: string;
+    indexNo: string;
+    studentName: string;
   };
 }
 
 interface Exam {
   id: number;
   title: string;
-  exam_date: Date | string;
+  examDate: Date | string;
   desc: string;
   marks: ExamMark[];
 }
@@ -289,12 +289,12 @@ export default function ExamResultsPage() {
     setEditingExistingMark({
       examId: exam.id,
       markId: mark.id,
-      indexNumber: mark.index.index_no,
+      indexNumber: mark.studentIndex.indexNo,
       currentMarks: parseFloat(mark.marks),
-      studentName: mark.index.student_name || '',
+      studentName: mark.studentIndex.studentName || '',
     });
-    setIndexNumber(mark.index.index_no);
-    setStudentName(mark.index.student_name || '');
+    setIndexNumber(mark.studentIndex.indexNo);
+    setStudentName(mark.studentIndex.studentName || '');
     setMarks(mark.marks);
     setIndexWarning('');
     setIsBlocked(false);

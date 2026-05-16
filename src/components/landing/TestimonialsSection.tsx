@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Quote, Star } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
-import { Testimonial } from "@prisma/client";
+import { Testimonial } from "@/lib/db/schemas";
 import { getTestimonials, getLandingPageContent } from "@/lib/actions/content";
 
 export function TestimonialsSection() {

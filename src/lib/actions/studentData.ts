@@ -1,19 +1,27 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { 
+    studentsTable, 
+    classTypesTable, 
+    studentClassTypesTable, 
+    topicsTable, 
+    resourcesTable 
+} from '@/lib/db/schemas';
+import { eq, and, asc, desc } from 'drizzle-orm';
 
 /**
  * Get all academic years assigned to a student
  */
 export async function getStudentYears(studentId: string) {
     try {
-        const student = await prisma.student.findUnique({
-            where: { id: studentId },
-            include: {
+        const student = await db.query.studentsTable.findFirst({
+            where: eq(studentsTable.id, studentId),
+            with: {
                 classAssignments: {
-                    include: {
+                    with: {
                         classType: {
-                            include: {
+                            with: {
                                 year: true,
                             },
                         },
@@ -49,35 +57,33 @@ export async function getStudentYears(studentId: string) {
  */
 export async function getStudentClassTypes(studentId: string, yearId: string) {
     try {
-        const classTypes = await prisma.classType.findMany({
-            where: {
-                yearId,
-                isActive: true,
-                studentAssignments: {
-                    some: {
-                        studentId,
-                    },
-                },
-            },
-            include: {
+        const classTypes = await db.query.classTypesTable.findMany({
+            where: and(
+                eq(classTypesTable.yearId, yearId),
+                eq(classTypesTable.isActive, true),
+            ),
+            with: {
                 year: true,
                 topics: {
-                    where: { isActive: true },
+                    where: eq(topicsTable.isActive, true),
                 },
-                _count: {
-                    select: {
-                        topics: {
-                            where: { isActive: true },
-                        },
-                    },
-                },
+                studentAssignments: {
+                    where: eq(studentClassTypesTable.studentId, studentId),
+                }
             },
-            orderBy: {
-                createdAt: 'asc',
-            },
+            orderBy: [asc(classTypesTable.createdAt)],
         });
 
-        return { success: true, data: classTypes };
+        // Filter in JS to simulate 'some' in Prisma findMany
+        const assignedClassTypes = classTypes.filter(ct => ct.studentAssignments.length > 0)
+            .map(ct => ({
+                ...ct,
+                _count: {
+                    topics: ct.topics.length
+                }
+            }));
+
+        return { success: true, data: assignedClassTypes };
     } catch (error) {
         console.error('Error fetching student class types:', error);
         return { success: false, error: 'Failed to fetch class types' };
@@ -89,24 +95,25 @@ export async function getStudentClassTypes(studentId: string, yearId: string) {
  */
 export async function getStudentTopics(classTypeId: string) {
     try {
-        const topics = await prisma.topic.findMany({
-            where: {
-                classTypeId,
-                isActive: true,
+        const topics = await db.query.topicsTable.findMany({
+            where: and(
+                eq(topicsTable.classTypeId, classTypeId),
+                eq(topicsTable.isActive, true),
+            ),
+            with: {
+                resources: true,
             },
-            include: {
-                _count: {
-                    select: {
-                        resources: true,
-                    },
-                },
-            },
-            orderBy: {
-                order: 'asc',
-            },
+            orderBy: [asc(topicsTable.order)],
         });
 
-        return { success: true, data: topics };
+        const topicsWithCount = topics.map(t => ({
+            ...t,
+            _count: {
+                resources: t.resources.length
+            }
+        }));
+
+        return { success: true, data: topicsWithCount };
     } catch (error) {
         console.error('Error fetching student topics:', error);
         return { success: false, error: 'Failed to fetch topics' };
@@ -118,13 +125,9 @@ export async function getStudentTopics(classTypeId: string) {
  */
 export async function getTopicResources(topicId: string) {
     try {
-        const resources = await prisma.resource.findMany({
-            where: {
-                topicId,
-            },
-            orderBy: {
-                createdAt: 'desc',
-            },
+        const resources = await db.query.resourcesTable.findMany({
+            where: eq(resourcesTable.topicId, topicId),
+            orderBy: [desc(resourcesTable.createdAt)],
         });
 
         return { success: true, data: resources };
@@ -139,13 +142,13 @@ export async function getTopicResources(topicId: string) {
  */
 export async function getStudentProfile(studentId: string) {
     try {
-        const student = await prisma.student.findUnique({
-            where: { id: studentId },
-            include: {
+        const student = await db.query.studentsTable.findFirst({
+            where: eq(studentsTable.id, studentId),
+            with: {
                 classAssignments: {
-                    include: {
+                    with: {
                         classType: {
-                            include: {
+                            with: {
                                 year: true,
                             },
                         },
@@ -170,16 +173,16 @@ export async function getStudentProfile(studentId: string) {
  */
 export async function getAllStudentResources(studentId: string) {
     try {
-        const student = await prisma.student.findUnique({
-            where: { id: studentId },
-            include: {
+        const student = await db.query.studentsTable.findFirst({
+            where: eq(studentsTable.id, studentId),
+            with: {
                 classAssignments: {
-                    include: {
+                    with: {
                         classType: {
-                            include: {
+                            with: {
                                 topics: {
-                                    where: { isActive: true },
-                                    include: {
+                                    where: eq(topicsTable.isActive, true),
+                                    with: {
                                         resources: true,
                                     },
                                 },
@@ -225,17 +228,17 @@ export async function getAllStudentResources(studentId: string) {
  */
 export async function getStudentDashboardStats(studentId: string) {
     try {
-        const student = await prisma.student.findUnique({
-            where: { id: studentId },
-            include: {
+        const student = await db.query.studentsTable.findFirst({
+            where: eq(studentsTable.id, studentId),
+            with: {
                 classAssignments: {
-                    include: {
+                    with: {
                         classType: {
-                            include: {
+                            with: {
                                 year: true,
                                 topics: {
-                                    where: { isActive: true },
-                                    include: {
+                                    where: eq(topicsTable.isActive, true),
+                                    with: {
                                         resources: true,
                                     },
                                 },

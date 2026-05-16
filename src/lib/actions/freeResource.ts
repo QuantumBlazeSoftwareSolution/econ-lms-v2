@@ -1,21 +1,20 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { freeResourcesTable } from '@/lib/db/schemas';
+import { eq, and, desc, sql, or } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
-import { ResourceType } from '@prisma/client';
 
 export async function getFreeResources(level: string = "Advanced Level", olSubjectId?: string) {
     try {
-        const where: any = { level };
+        const whereClauses = [eq(freeResourcesTable.level, level)];
         if (olSubjectId) {
-            where.olSubjectId = olSubjectId;
+            whereClauses.push(eq(freeResourcesTable.olSubjectId, olSubjectId));
         }
 
-        const resources = await (prisma as any).freeResource.findMany({
-            where,
-            orderBy: {
-                createdAt: 'desc'
-            }
+        const resources = await db.query.freeResourcesTable.findMany({
+            where: and(...whereClauses),
+            orderBy: [desc(freeResourcesTable.createdAt)]
         });
 
         return { success: true, data: resources };
@@ -27,23 +26,21 @@ export async function getFreeResources(level: string = "Advanced Level", olSubje
 
 export async function createFreeResource(data: {
     title: string;
-    type: ResourceType;
+    type: "VIDEO" | "PDF" | "PAST_PAPER" | "QUIZ";
     url: string;
     description?: string;
     level?: string;
     olSubjectId?: string;
 }) {
     try {
-        const resource = await (prisma as any).freeResource.create({
-            data: {
-                title: data.title,
-                type: data.type,
-                url: data.url,
-                description: data.description,
-                level: data.level || "Advanced Level",
-                olSubjectId: data.olSubjectId,
-            },
-        });
+        const [resource] = await db.insert(freeResourcesTable).values({
+            title: data.title,
+            type: data.type,
+            url: data.url,
+            description: data.description,
+            level: data.level || "Advanced Level",
+            olSubjectId: data.olSubjectId,
+        }).returning();
 
         revalidatePath('/admin/resources');
         revalidatePath('/admin/ol-resources');
@@ -56,24 +53,20 @@ export async function createFreeResource(data: {
 
 export async function updateFreeResource(id: string, data: {
     title: string;
-    type: ResourceType;
+    type: "VIDEO" | "PDF" | "PAST_PAPER" | "QUIZ";
     url: string;
     description?: string;
     level?: string;
     olSubjectId?: string;
 }) {
     try {
-        const resource = await (prisma as any).freeResource.update({
-            where: { id },
-            data: {
-                title: data.title,
-                type: data.type,
-                url: data.url,
-                description: data.description,
-                level: data.level,
-                olSubjectId: data.olSubjectId,
-            },
-        });
+        const [resource] = await db.update(freeResourcesTable)
+            .set({
+                ...data,
+                updatedAt: new Date(),
+            })
+            .where(eq(freeResourcesTable.id, id))
+            .returning();
 
         revalidatePath('/admin/resources');
         revalidatePath('/admin/ol-resources');
@@ -86,9 +79,8 @@ export async function updateFreeResource(id: string, data: {
 
 export async function deleteFreeResource(id: string) {
     try {
-        await (prisma as any).freeResource.delete({
-            where: { id },
-        });
+        await db.delete(freeResourcesTable)
+            .where(eq(freeResourcesTable.id, id));
 
         revalidatePath('/admin/resources');
         revalidatePath('/admin/ol-resources');
@@ -101,14 +93,11 @@ export async function deleteFreeResource(id: string) {
 
 export async function incrementFreeResourceView(id: string) {
     try {
-        await (prisma as any).freeResource.update({
-            where: { id },
-            data: {
-                views: {
-                    increment: 1
-                }
-            }
-        });
+        await db.update(freeResourcesTable)
+            .set({
+                views: sql`${freeResourcesTable.views} + 1`
+            })
+            .where(eq(freeResourcesTable.id, id));
         return { success: true };
     } catch (error) {
         console.error('Failed to increment view:', error);
@@ -118,22 +107,19 @@ export async function incrementFreeResourceView(id: string) {
 
 export async function getFeaturedFreeResources() {
     try {
-        const [featuredVideo] = await (prisma as any).freeResource.findMany({
-            where: { type: 'VIDEO' },
-            orderBy: { views: 'desc' },
-            take: 1
+        const featuredVideo = await db.query.freeResourcesTable.findFirst({
+            where: eq(freeResourcesTable.type, 'VIDEO'),
+            orderBy: [desc(freeResourcesTable.views)],
         });
 
-        const [featuredDoc] = await (prisma as any).freeResource.findMany({
-            where: { OR: [{ type: 'PDF' }, { type: 'PAST_PAPER' }] },
-            orderBy: { views: 'desc' },
-            take: 1
+        const featuredDoc = await db.query.freeResourcesTable.findFirst({
+            where: or(eq(freeResourcesTable.type, 'PDF'), eq(freeResourcesTable.type, 'PAST_PAPER')),
+            orderBy: [desc(freeResourcesTable.views)],
         });
 
-        const [featuredQuiz] = await (prisma as any).freeResource.findMany({
-            where: { type: 'QUIZ' },
-            orderBy: { views: 'desc' },
-            take: 1
+        const featuredQuiz = await db.query.freeResourcesTable.findFirst({
+            where: eq(freeResourcesTable.type, 'QUIZ'),
+            orderBy: [desc(freeResourcesTable.views)],
         });
 
         return {

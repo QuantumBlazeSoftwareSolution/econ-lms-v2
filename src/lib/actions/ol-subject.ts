@@ -1,20 +1,27 @@
 'use server';
 
-import { prisma } from '@/lib/prisma';
+import { db } from '@/lib/db';
+import { olSubjectsTable } from '@/lib/db/schemas';
+import { eq, asc } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
 export async function getOLSubjects() {
     try {
-        const subjects = await prisma.oLSubject.findMany({
-            where: { isActive: true },
-            orderBy: { name: 'asc' },
-            include: {
-                _count: {
-                    select: { resources: true }
-                }
+        const subjects = await db.query.olSubjectsTable.findMany({
+            where: eq(olSubjectsTable.isActive, true),
+            orderBy: [asc(olSubjectsTable.name)],
+            with: {
+                resources: true
             }
         });
-        return { success: true, data: subjects };
+
+        // Map to include count
+        const subjectsWithCount = subjects.map(s => ({
+            ...s,
+            _count: { resources: s.resources.length }
+        }));
+
+        return { success: true, data: subjectsWithCount };
     } catch (error) {
         console.error('Failed to fetch O/L subjects:', error);
         return { success: false, error: 'Failed to fetch O/L subjects' };
@@ -23,9 +30,11 @@ export async function getOLSubjects() {
 
 export async function createOLSubject(name: string) {
     try {
-        const subject = await prisma.oLSubject.create({
-            data: { name }
-        });
+        const [subject] = await db.insert(olSubjectsTable).values({
+            name,
+            isActive: true
+        }).returning();
+
         revalidatePath('/admin/ol-resources');
         return { success: true, data: subject };
     } catch (error) {
@@ -36,9 +45,9 @@ export async function createOLSubject(name: string) {
 
 export async function deleteOLSubject(id: string) {
     try {
-        await prisma.oLSubject.delete({
-            where: { id }
-        });
+        await db.delete(olSubjectsTable)
+            .where(eq(olSubjectsTable.id, id));
+
         revalidatePath('/admin/ol-resources');
         return { success: true };
     } catch (error) {

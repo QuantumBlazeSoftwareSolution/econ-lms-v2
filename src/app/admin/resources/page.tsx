@@ -11,7 +11,7 @@ import { AlertDialog } from '@/components/ui/alert-dialog';
 import { VideoPlayer } from '@/components/VideoPlayer';
 import { getFreeResources, createFreeResource, updateFreeResource, deleteFreeResource } from '@/lib/actions/freeResource';
 import { getLandingPageContent, updateLandingPageContent } from '@/lib/actions/content';
-import { ResourceType } from '@prisma/client';
+import { ResourceType } from '@/lib/db/schemas';
 
 interface Resource {
     id: string;

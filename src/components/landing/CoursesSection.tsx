@@ -44,7 +44,7 @@ export function CoursesSection({ years, whatsappNumber }: CoursesSectionProps) {
   };
 
   return (
-    <section id="courses" className="md:pt-16 bg-[#050505] text-white">
+    <section id="courses" className="py-16 md:py-24 bg-[#050505] text-white">
       <div className="container mx-auto px-4">
         <div className="block md:hidden">
           <div className="bg-[#111] rounded-2xl border border-gray-800 overflow-hidden">

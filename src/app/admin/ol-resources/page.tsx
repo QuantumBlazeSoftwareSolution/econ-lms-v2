@@ -12,17 +12,9 @@ import { VideoPlayer } from '@/components/VideoPlayer';
 import { getFreeResources, createFreeResource, updateFreeResource, deleteFreeResource } from '@/lib/actions/freeResource';
 import { getLandingPageContent, updateLandingPageContent } from '@/lib/actions/content';
 import { getOLSubjects, createOLSubject, deleteOLSubject } from '@/lib/actions/ol-subject';
-import { ResourceType } from '@prisma/client';
+import { ResourceType, FreeResource } from '@/lib/db/schemas';
 
-interface Resource {
-    id: string;
-    title: string;
-    type: ResourceType;
-    url: string;
-    description: string | null;
-    createdAt: Date;
-    olSubjectId?: string;
-}
+type Resource = FreeResource;
 
 interface OLSubject {
     id: string;

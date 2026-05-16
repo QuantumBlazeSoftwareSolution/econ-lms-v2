@@ -22,20 +22,21 @@ import { Navbar } from "@/components/Navbar";
 interface ExamMark {
   id: number;
   marks: string;
-  index: {
+  studentIndex: {
     id: number;
-    index_no: string;
+    indexNo: string;
   };
   exam: {
     id: number;
     title: string;
-    exam_date: string;
+    examDate: Date | string;
     desc: string;
   };
 }
 
 interface StudentResult {
   indexNumber: string;
+  studentName?: string | null;
   marks: ExamMark[];
 }
 
@@ -361,8 +362,8 @@ export function ExamResultsClient() {
                     {studentResult.marks
                       .sort(
                         (a, b) =>
-                          new Date(b.exam.exam_date).getTime() -
-                          new Date(a.exam.exam_date).getTime(),
+                          new Date(b.exam.examDate).getTime() -
+                          new Date(a.exam.examDate).getTime(),
                       )
                       .map((mark) => {
                         const marksValue = parseFloat(mark.marks);
@@ -421,7 +422,7 @@ export function ExamResultsClient() {
                                     <Calendar className="w-3.5 h-3.5" />
                                     <span>
                                       {new Date(
-                                        mark.exam.exam_date,
+                                        mark.exam.examDate,
                                       ).toLocaleDateString("en-GB", {
                                         day: "numeric",
                                         month: "long",

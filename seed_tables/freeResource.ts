@@ -1,0 +1,122 @@
+export const freeResourceData = [
+  {
+    "id": "13ad2e74-3002-4012-bea1-9d2e26dc5137",
+    "title": "Test PDF",
+    "type": "PDF",
+    "url": "https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf",
+    "description": "asd",
+    "createdAt": "2025-12-30T08:46:41.991Z",
+    "updatedAt": "2025-12-30T08:46:41.991Z",
+    "views": 0,
+    "level": "Ordinary Level",
+    "olSubjectId": "1c81009e-7265-448b-abeb-aa87846d2a5d"
+  },
+  {
+    "id": "1c335a51-8cdf-4ca0-9061-57a9896c88e1",
+    "title": "Demand and Supply Notes",
+    "type": "PDF",
+    "url": "https://drive.google.com/file/d/11KuchpySVdfxQkveBuZq8SSfFmF8qxsa/view",
+    "description": "Concise study notes covering the laws of demand and supply.",
+    "createdAt": "2025-12-17T10:38:43.877Z",
+    "updatedAt": "2025-12-31T04:16:26.948Z",
+    "views": 186,
+    "level": "Advanced Level",
+    "olSubjectId": null
+  },
+  {
+    "id": "2833432f-5921-41b7-8783-99c7da84a973",
+    "title": "Elasticity Practice Quiz",
+    "type": "QUIZ",
+    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfD_XqX-X-X-X-X-X/viewform",
+    "description": "Test your understanding of price elasticity of demand and supply.",
+    "createdAt": "2025-12-17T10:38:43.878Z",
+    "updatedAt": "2025-12-30T18:59:25.657Z",
+    "views": 56,
+    "level": "Advanced Level",
+    "olSubjectId": null
+  },
+  {
+    "id": "3dccc953-f4da-48bc-b952-54cc00271b37",
+    "title": "Introduction to Microeconomics",
+    "type": "VIDEO",
+    "url": "https://youtu.be/iUtnZpzkbG8?list=PLGoWuvyH709vpTCVrjaJtaaFfite9U6u8",
+    "description": "A comprehensive introduction to the fundamental concepts of microeconomics.",
+    "createdAt": "2025-12-17T10:38:43.860Z",
+    "updatedAt": "2025-12-30T18:59:41.453Z",
+    "views": 132,
+    "level": "Advanced Level",
+    "olSubjectId": null
+  },
+  {
+    "id": "41fb16ef-5cdf-418a-a605-15fe4d38b074",
+    "title": "Market Equilibrium Explained",
+    "type": "VIDEO",
+    "url": "https://youtu.be/iUtnZpzkbG8?list=PLGoWuvyH709vpTCVrjaJtaaFfite9U6u8",
+    "description": "Understanding how supply and demand interact to determine market equilibrium.",
+    "createdAt": "2025-12-17T10:38:43.875Z",
+    "updatedAt": "2026-02-21T02:37:54.730Z",
+    "views": 89,
+    "level": "Advanced Level",
+    "olSubjectId": null
+  },
+  {
+    "id": "464893ff-14a9-4a61-891f-98580ccb1657",
+    "title": "Test PDF",
+    "type": "PDF",
+    "url": "/uploads/free-resources/1767157204376-49cdfe52-880d-497a-8d13-1891a79a59c3-file-sample150kB-2.pdf",
+    "description": "sample pdf to test file uploading",
+    "createdAt": "2025-12-31T05:00:04.404Z",
+    "updatedAt": "2026-02-21T03:24:58.512Z",
+    "views": 3,
+    "level": "Advanced Level",
+    "olSubjectId": null
+  },
+  {
+    "id": "5c94367f-7b09-4263-ac87-3fa6fd06fd58",
+    "title": "2023 A/L Economics Past Paper",
+    "type": "PAST_PAPER",
+    "url": "https://drive.google.com/file/d/11KuchpySVdfxQkveBuZq8SSfFmF8qxsa/view",
+    "description": "Complete past paper for the 2023 Advanced Level Economics examination.",
+    "createdAt": "2025-12-17T10:38:43.876Z",
+    "updatedAt": "2026-05-09T17:32:22.405Z",
+    "views": 223,
+    "level": "Advanced Level",
+    "olSubjectId": null
+  },
+  {
+    "id": "64e7e6e6-4d1b-4b03-8427-cfa2ccae69ed",
+    "title": "Introduction seminar",
+    "type": "VIDEO",
+    "url": "https://youtu.be/iUtnZpzkbG8?list=PLGoWuvyH709vpTCVrjaJtaaFfite9U6u8",
+    "description": "Introduction to Economics - 05 Jan, 2025",
+    "createdAt": "2025-12-04T15:53:25.659Z",
+    "updatedAt": "2025-12-30T18:59:42.950Z",
+    "views": 4,
+    "level": "Advanced Level",
+    "olSubjectId": null
+  },
+  {
+    "id": "c2419d49-c9c0-4235-b35f-cce76ce3f2a4",
+    "title": "Test Past Paper",
+    "type": "PAST_PAPER",
+    "url": "https://ontheline.trincoll.edu/images/bookdown/sample-local-pdf.pdf",
+    "description": "",
+    "createdAt": "2025-12-30T08:46:59.700Z",
+    "updatedAt": "2025-12-30T08:46:59.700Z",
+    "views": 0,
+    "level": "Ordinary Level",
+    "olSubjectId": "1c81009e-7265-448b-abeb-aa87846d2a5d"
+  },
+  {
+    "id": "f5ca0a15-25a5-4f69-b049-a137f3f9a7cf",
+    "title": "Sample",
+    "type": "VIDEO",
+    "url": "https://youtu.be/4adZ7AguVcw?list=RD4adZ7AguVcw",
+    "description": "",
+    "createdAt": "2025-12-30T09:32:56.149Z",
+    "updatedAt": "2025-12-30T09:32:56.149Z",
+    "views": 0,
+    "level": "Ordinary Level",
+    "olSubjectId": "76a1e053-2103-4eed-be23-44f42e04767d"
+  }
+];

@@ -3,7 +3,7 @@
 import { Quote, Star } from "lucide-react";
 import { CountUp } from "@/components/ui/CountUp";
 
-import { Testimonial } from "@prisma/client";
+import { Testimonial } from "@/lib/db/schemas";
 
 interface TestimonialsPreviewProps {
     data: Testimonial[];

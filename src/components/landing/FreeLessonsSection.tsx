@@ -5,15 +5,7 @@ import { Play, FileText, BookOpen, ClipboardCheck, Download, ExternalLink } from
 import Link from "next/link";
 import { getLandingPageContent } from '@/lib/actions/content';
 import { getFreeResources, getFeaturedFreeResources, incrementFreeResourceView } from '@/lib/actions/freeResource';
-import { ResourceType } from '@prisma/client';
-
-interface FreeResource {
-    id: string;
-    title: string;
-    type: ResourceType;
-    url: string;
-    description?: string;
-}
+import { ResourceType, FreeResource } from '@/lib/db/schemas';
 
 interface FreeLessonsContent {
     description: string;
@@ -39,9 +31,9 @@ interface FreeLessonsContent {
 export function FreeLessonsSection() {
     const [content, setContent] = useState<FreeLessonsContent | null>(null);
     const [featuredResources, setFeaturedResources] = useState<{
-        featuredVideo: FreeResource | null;
-        featuredDoc: FreeResource | null;
-        featuredQuiz: FreeResource | null;
+        featuredVideo: FreeResource | null | undefined;
+        featuredDoc: FreeResource | null | undefined;
+        featuredQuiz: FreeResource | null | undefined;
     }>({ featuredVideo: null, featuredDoc: null, featuredQuiz: null });
 
     const [stats, setStats] = useState({
