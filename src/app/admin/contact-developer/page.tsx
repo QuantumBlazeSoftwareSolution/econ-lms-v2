@@ -72,7 +72,7 @@ export default function ContactDeveloperPage() {
             <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-10 shadow-2xl"
+                className="relative overflow-hidden rounded-xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-10 shadow-2xl"
             >
                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl -mr-20 -mt-20" />
                 <div className="relative z-10">
@@ -97,7 +97,7 @@ export default function ContactDeveloperPage() {
                     transition={{ delay: 0.2 }}
                     className="space-y-6"
                 >
-                    <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
                         <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                             <AlertCircle className="w-5 h-5 text-[#D4AF37]" />
                             Submission Guide
@@ -110,7 +110,7 @@ export default function ContactDeveloperPage() {
                         </div>
                     </div>
 
-                    <div className="bg-linear-to-br from-[#D4AF37] to-[#B5952F] rounded-3xl p-6 text-[#1a1a1a]">
+                    <div className="bg-linear-to-br from-[#D4AF37] to-[#B5952F] rounded-xl p-6 text-[#1a1a1a]">
                         <h3 className="font-bold mb-2 flex items-center gap-2">
                             <Sparkles className="w-5 h-5" />
                             Direct Channel
@@ -128,7 +128,7 @@ export default function ContactDeveloperPage() {
                     transition={{ delay: 0.3 }}
                     className="lg:col-span-2"
                 >
-                    <form onSubmit={handleSubmit} className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 space-y-6">
+                    <form onSubmit={handleSubmit} className="bg-white rounded-xl p-8 shadow-sm border border-gray-100 space-y-6">
                         {status.type && (
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
@@ -151,7 +151,7 @@ export default function ContactDeveloperPage() {
                                         key={type.id}
                                         type="button"
                                         onClick={() => setFormData(prev => ({ ...prev, requestType: type.id }))}
-                                        className={`transition-all duration-200 p-4 rounded-2xl border flex items-center gap-4 text-left group ${formData.requestType === type.id
+                                        className={`transition-all duration-200 p-4 rounded-xl border flex items-center gap-4 text-left group ${formData.requestType === type.id
                                                 ? 'bg-[#1a1a1a] border-[#1a1a1a] text-[#D4AF37] shadow-lg shadow-black/10'
                                                 : 'bg-white border-gray-100 text-gray-600 hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/5'
                                             }`}

@@ -85,7 +85,7 @@ export function ExamForm({
   const isEditing = !!(continuingExamId || editingExistingMark);
 
   return (
-    <div className={`bg-white rounded-2xl shadow-sm border p-6 ${continuingExamId ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/20' : 'border-gray-200'}`}>
+    <div className={`bg-white rounded-lg shadow-sm border p-6 ${continuingExamId ? 'border-[#D4AF37] ring-2 ring-[#D4AF37]/20' : 'border-gray-200'}`}>
       <div className="flex items-center gap-4 mb-6">
         <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${isEditing ? 'bg-[#D4AF37]/20' : 'bg-[#D4AF37]/10'}`}>
           {isEditing ? <Edit2 className="w-6 h-6 text-[#D4AF37]" /> : <Plus className="w-6 h-6 text-[#D4AF37]" />}

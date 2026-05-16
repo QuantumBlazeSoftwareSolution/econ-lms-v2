@@ -335,13 +335,13 @@ export default function OLResourcesPage() {
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-8 shadow-2xl">
+            <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-8 shadow-2xl">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl" />
                 <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl" />
 
                 <div className="relative z-10 flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <div className="h-16 w-16 rounded-2xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg">
+                        <div className="h-16 w-16 rounded-xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg">
                             <BookOpen className="w-8 h-8 text-[#1a1a1a]" />
                         </div>
                         <div>
@@ -353,7 +353,7 @@ export default function OLResourcesPage() {
             </div>
 
             {/* Page Settings Section */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-6">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900">Page Settings</h2>
@@ -497,7 +497,7 @@ export default function OLResourcesPage() {
             </div>
 
             {/* Subject Management Section */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
                 <h2 className="text-xl font-bold text-gray-900 mb-6">Manage Subjects</h2>
 
                 {/* Create Subject Form */}
@@ -589,7 +589,7 @@ export default function OLResourcesPage() {
                             <div className="text-gray-500">Loading resources...</div>
                         </div>
                     ) : filteredResources.length === 0 ? (
-                        <div className="text-center py-12 bg-white/5 rounded-2xl border border-white/10 border-dashed">
+                        <div className="text-center py-12 bg-white/5 rounded-xl border border-white/10 border-dashed">
                             <BookOpen className="w-12 h-12 text-gray-600 mx-auto mb-4" />
                             <p className="text-gray-400 mb-4">No {TABS.find(t => t.id === activeTab)?.label.toLowerCase()} added yet</p>
                             <Button onClick={handleAddResource} variant="outline" className="border-white/20 text-white hover:bg-white/10">
@@ -610,7 +610,7 @@ export default function OLResourcesPage() {
                                             animate={{ opacity: 1, y: 0 }}
                                             exit={{ opacity: 0, scale: 0.95 }}
                                             transition={{ delay: index * 0.05 }}
-                                            className="group relative bg-white rounded-2xl border border-gray-200 p-6 hover:shadow-xl transition-all duration-300 cursor-pointer"
+                                            className="group relative bg-white rounded-xl border border-gray-200 p-6 hover:shadow-xl transition-all duration-300 cursor-pointer"
                                             onClick={() => handleResourceClick(resource)}
                                         >
                                             <div className="flex items-start justify-between mb-4">
@@ -668,7 +668,7 @@ export default function OLResourcesPage() {
                     )}
                 </div>
             ) : (
-                <div className="text-center py-20 bg-white/5 rounded-3xl border border-white/10">
+                <div className="text-center py-20 bg-white/5 rounded-xl border border-white/10">
                     <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white/5 mb-6">
                         <BookOpen className="w-8 h-8 text-gray-500" />
                     </div>
@@ -692,7 +692,7 @@ export default function OLResourcesPage() {
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.95, opacity: 0 }}
                             onClick={(e) => e.stopPropagation()}
-                            className="bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
+                            className="bg-white rounded-xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto"
                         >
                             <h2 className="text-2xl font-bold text-gray-900 mb-6">
                                 {editingResource ? 'Edit Resource' : 'Add New Resource'}

@@ -99,7 +99,7 @@ export default function AdminDashboard() {
             <motion.div
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-10 shadow-2xl"
+                className="relative overflow-hidden rounded-xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-10 shadow-2xl"
             >
                 <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4AF37]/10 rounded-full blur-3xl -mr-20 -mt-20" />
                 <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#D4AF37]/5 rounded-full blur-3xl -ml-20 -mb-20" />
@@ -132,7 +132,7 @@ export default function AdminDashboard() {
                     <motion.div
                         key={stat.title}
                         variants={item}
-                        className={`relative overflow-hidden rounded-2xl p-6 shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group cursor-pointer ${stat.isDark
+                        className={`relative overflow-hidden rounded-lg p-6 shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group cursor-pointer ${stat.isDark
                             ? 'bg-white border border-gray-100 hover:border-[#D4AF37]/30'
                             : 'bg-linear-to-br from-[#D4AF37] to-[#B5952F] text-[#1a1a1a]'
                             }`}
@@ -182,7 +182,7 @@ export default function AdminDashboard() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="lg:col-span-2 bg-white rounded-3xl p-8 shadow-sm border border-gray-100"
+                    className="lg:col-span-2 bg-white rounded-xl p-8 shadow-sm border border-gray-100"
                 >
                     <div className="flex items-center justify-between mb-6">
                         <h2 className="text-2xl font-bold text-gray-900">Quick Actions</h2>
@@ -240,7 +240,7 @@ export default function AdminDashboard() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.5 }}
-                    className="bg-[#1a1a1a] rounded-3xl p-8 shadow-xl relative overflow-hidden text-white"
+                    className="bg-[#1a1a1a] rounded-xl p-8 shadow-xl relative overflow-hidden text-white"
                 >
                     <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl -mr-10 -mt-10" />
 

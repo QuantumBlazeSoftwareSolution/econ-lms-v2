@@ -37,27 +37,32 @@ export function StudentPremiumCoursesClient({ allCourses, myPurchases, user }: S
 
       if (result.success && result.data) {
         // @ts-ignore
-        payhere.onCompleted = async function (orderId: string) {
-          setPaymentStatus('processing');
-          const result = await verifyPaymentLocal(orderId);
-          if (result.success) {
-            setPaymentStatus('success');
-            router.refresh();
-          } else {
+        if (typeof window !== 'undefined' && window.payhere) {
+            // @ts-ignore
+            window.payhere.onCompleted = async function (orderId: string) {
+              setPaymentStatus('processing');
+              const result = await verifyPaymentLocal(orderId);
+              if (result.success) {
+                setPaymentStatus('success');
+                router.refresh();
+              } else {
+                setPaymentStatus('failed');
+              }
+            };
+            // @ts-ignore
+            window.payhere.onDismissed = function () {
+              setPaymentStatus(null);
+            };
+            // @ts-ignore
+            window.payhere.onError = function (error: string) {
+              setPaymentStatus('failed');
+            };
+    
+            // @ts-ignore
+            window.payhere.startPayment(result.data);
+        } else {
             setPaymentStatus('failed');
-          }
-        };
-        // @ts-ignore
-        payhere.onDismissed = function () {
-          setPaymentStatus(null);
-        };
-        // @ts-ignore
-        payhere.onError = function (error: string) {
-          setPaymentStatus('failed');
-        };
-
-        // @ts-ignore
-        payhere.startPayment(result.data);
+        }
       } else {
         setPaymentStatus('failed');
       }
@@ -86,13 +91,13 @@ export function StudentPremiumCoursesClient({ allCourses, myPurchases, user }: S
           {myPurchases.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {myPurchases.map((purchase) => (
-                <div key={purchase.id} className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+                <div key={purchase.id} className="bg-white rounded-xl border border-gray-100 p-6 transition-shadow relative overflow-hidden group">
                    <div className="absolute top-0 right-0 p-4">
                         <div className="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wider">
                             Purchased
                         </div>
                    </div>
-                   <div className="h-12 w-12 bg-yellow-100 rounded-2xl flex items-center justify-center mb-6">
+                   <div className="h-12 w-12 bg-yellow-100 rounded-xl flex items-center justify-center mb-6">
                         <Award className="text-yellow-700 w-6 h-6" />
                    </div>
                    <h3 className="text-lg font-bold text-gray-900 mb-2">{purchase.course.title}</h3>
@@ -113,7 +118,7 @@ export function StudentPremiumCoursesClient({ allCourses, myPurchases, user }: S
               ))}
             </div>
           ) : (
-            <div className="text-center py-20 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
+            <div className="text-center py-20 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
               <BookOpen className="w-12 h-12 text-gray-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900">No purchases yet</h3>
               <p className="text-gray-500 mt-2">Browse our premium courses to get started.</p>

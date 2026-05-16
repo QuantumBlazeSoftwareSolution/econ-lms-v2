@@ -55,7 +55,7 @@ export function PremiumCourseContentClient({ course }: PremiumCourseContentClien
                     <span className="text-sm font-medium">Back to My Courses</span>
                 </Link>
 
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-white p-8 rounded-[32px] border border-gray-100 shadow-sm">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 bg-white p-8 rounded-2xl border border-gray-100">
                     <div className="space-y-4 max-w-2xl">
                         <div className="inline-flex items-center gap-2 px-3 py-1 bg-yellow-50 text-yellow-700 rounded-full border border-yellow-100">
                             <Sparkles className="w-3.5 h-3.5" />
@@ -113,16 +113,16 @@ export function PremiumCourseContentClient({ course }: PremiumCourseContentClien
                                     >
                                         {/* Number Dot */}
                                         <div className="relative z-10 flex-shrink-0">
-                                            <div className="w-12 h-12 rounded-2xl bg-white border-2 border-yellow-500 flex items-center justify-center text-gray-900 font-black shadow-lg group-hover:bg-yellow-500 group-hover:text-white transition-all duration-300">
+                                            <div className="w-12 h-12 rounded-xl bg-white border-2 border-yellow-500 flex items-center justify-center text-gray-900 font-black group-hover:bg-yellow-500 group-hover:text-white transition-all duration-300">
                                                 {index + 1}
                                             </div>
                                         </div>
 
                                         {/* Video Card */}
-                                        <div className="flex-1 bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 group-hover:border-yellow-200">
+                                        <div className="flex-1 bg-white rounded-xl border border-gray-100 p-6 transition-all duration-300 group-hover:border-yellow-200">
                                             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                                                 <div className="flex gap-4">
-                                                    <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center flex-shrink-0 group-hover:bg-yellow-50 transition-colors">
+                                                    <div className="w-16 h-16 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0 group-hover:bg-yellow-50 transition-colors">
                                                         <Video className="w-8 h-8 text-yellow-600" />
                                                     </div>
                                                     <div className="space-y-1">
@@ -147,7 +147,7 @@ export function PremiumCourseContentClient({ course }: PremiumCourseContentClien
                                                 
                                                 <Button 
                                                     onClick={() => window.open(video.url, '_blank')}
-                                                    className="bg-[#1a1a1a] hover:bg-black text-white rounded-2xl px-8 h-12 flex items-center gap-2 group/btn shadow-lg"
+                                                    className="bg-[#1a1a1a] hover:bg-black text-white rounded-xl px-8 h-12 flex items-center gap-2 group/btn"
                                                 >
                                                     Watch Video
                                                     <PlayCircle className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
@@ -156,7 +156,7 @@ export function PremiumCourseContentClient({ course }: PremiumCourseContentClien
                                         </div>
                                     </motion.div>
                                 )) : (
-                                    <div className="text-center py-20 bg-gray-50 rounded-[40px] border-2 border-dashed border-gray-200">
+                                    <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
                                         <Video className="w-12 h-12 text-gray-300 mx-auto mb-4" />
                                         <h3 className="text-lg font-medium text-gray-900">No videos available yet</h3>
                                         <p className="text-gray-500 mt-2">Check back soon for content updates.</p>
@@ -173,7 +173,7 @@ export function PremiumCourseContentClient({ course }: PremiumCourseContentClien
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.1 }}
                                 key={item.id}
-                                className="bg-white rounded-3xl border border-gray-100 p-6 flex items-center justify-between group hover:border-yellow-200 transition-all shadow-sm"
+                                className="bg-white rounded-xl border border-gray-100 p-6 flex items-center justify-between group hover:border-yellow-200 transition-all shadow-none"
                             >
                                 <div className="flex items-center gap-4">
                                     <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center group-hover:bg-yellow-50 transition-colors">
@@ -193,7 +193,7 @@ export function PremiumCourseContentClient({ course }: PremiumCourseContentClien
                                     variant="ghost" 
                                     size="icon"
                                     onClick={() => window.open(item.url, '_blank')}
-                                    className="w-12 h-12 rounded-2xl bg-gray-50 hover:bg-yellow-500 hover:text-white text-gray-400 transition-all group-hover:scale-110"
+                                    className="w-12 h-12 rounded-xl bg-gray-50 hover:bg-yellow-500 hover:text-white text-gray-400 transition-all group-hover:scale-110"
                                 >
                                     <Download className="w-5 h-5" />
                                 </Button>

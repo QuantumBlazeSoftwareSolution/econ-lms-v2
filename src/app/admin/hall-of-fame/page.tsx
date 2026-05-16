@@ -185,13 +185,13 @@ export default function HallOfFamePage() {
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-8 shadow-2xl">
+            <div className="relative overflow-hidden rounded-xl bg-linear-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-8 shadow-2xl">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl" />
                 <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl" />
 
                 <div className="relative z-10 flex items-center justify-between">
                     <div className="flex items-center gap-6">
-                        <div className="h-20 w-20 rounded-2xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg shadow-[#D4AF37]/30">
+                        <div className="h-20 w-20 rounded-xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg shadow-[#D4AF37]/30">
                             <Trophy className="w-10 h-10 text-[#1a1a1a]" />
                         </div>
                         <div>
@@ -222,7 +222,7 @@ export default function HallOfFamePage() {
             </div>
 
             {/* Page Settings Section */}
-            <div className="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+            <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-8">
                     <div>
                         <h2 className="text-xl font-bold text-gray-900">Page Settings</h2>
@@ -306,7 +306,7 @@ export default function HallOfFamePage() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ delay: index * 0.05 }}
-                            className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100"
+                            className="group relative bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden border border-gray-100"
                         >
                             {/* Image Section */}
                             <div className="relative h-64 bg-linear-to-br from-gray-100 to-gray-200 overflow-hidden">
@@ -378,7 +378,7 @@ export default function HallOfFamePage() {
                 </AnimatePresence>
 
                 {alumni.length === 0 && (
-                    <div className="col-span-full text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+                    <div className="col-span-full text-center py-20 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
                         <Trophy className="w-20 h-20 text-gray-300 mx-auto mb-4" />
                         <p className="text-gray-500 text-xl font-medium">No alumni added yet</p>
                         <p className="text-gray-400 text-sm mt-2">Add your first top achiever to the Hall of Fame</p>
@@ -401,7 +401,7 @@ export default function HallOfFamePage() {
                             animate={{ scale: 1, opacity: 1, y: 0 }}
                             exit={{ scale: 0.9, opacity: 0, y: 20 }}
                             transition={{ type: "spring", duration: 0.5 }}
-                            className="bg-[#1a1a1a] border border-[#D4AF37]/20 rounded-3xl p-8 max-w-2xl w-full shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto"
+                            className="bg-[#1a1a1a] border border-[#D4AF37]/20 rounded-xl p-8 max-w-2xl w-full shadow-2xl relative overflow-hidden max-h-[90vh] overflow-y-auto"
                             onClick={e => e.stopPropagation()}
                         >
                             <div className="absolute top-0 right-0 w-32 h-32 bg-[#D4AF37]/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
@@ -411,7 +411,7 @@ export default function HallOfFamePage() {
                                 {/* Header */}
                                 <div className="flex items-center justify-between mb-8">
                                     <div className="flex items-center gap-4">
-                                        <div className="h-12 w-12 rounded-2xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg">
+                                        <div className="h-12 w-12 rounded-xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg">
                                             {editingAlumni ? <Edit2 className="w-6 h-6 text-[#1a1a1a]" /> : <Trophy className="w-6 h-6 text-[#1a1a1a]" />}
                                         </div>
                                         <div>

@@ -25,24 +25,27 @@ export function PremiumCoursesClient({ initialCourses }: PremiumCoursesClientPro
 
   useEffect(() => {
     // @ts-ignore
-    window.payhere.onCompleted = async function (orderId: string) {
-        setPaymentStatus('processing');
-        const result = await verifyPaymentLocal(orderId);
-        if (result.success) {
-            setPaymentStatus('success');
-            router.refresh();
-        } else {
+    if (typeof window !== 'undefined' && window.payhere) {
+        // @ts-ignore
+        window.payhere.onCompleted = async function (orderId: string) {
+            setPaymentStatus('processing');
+            const result = await verifyPaymentLocal(orderId);
+            if (result.success) {
+                setPaymentStatus('success');
+                router.refresh();
+            } else {
+                setPaymentStatus('failed');
+            }
+        };
+        // @ts-ignore
+        window.payhere.onDismissed = function () {
+            setPaymentStatus(null);
+        };
+        // @ts-ignore
+        window.payhere.onError = function (error: string) {
             setPaymentStatus('failed');
-        }
-    };
-    // @ts-ignore
-    window.payhere.onDismissed = function () {
-        setPaymentStatus(null);
-    };
-    // @ts-ignore
-    window.payhere.onError = function (error: string) {
-        setPaymentStatus('failed');
-    };
+        };
+    }
   }, [router]);
 
   const handleEnroll = async (course: any) => {

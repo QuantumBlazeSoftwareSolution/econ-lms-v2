@@ -229,13 +229,13 @@ export default function TimetablePage() {
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-8 shadow-2xl">
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-[#1a1a1a] via-[#2a2a2a] to-[#1a1a1a] p-8 shadow-2xl">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl" />
                 <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#D4AF37]/10 rounded-full blur-3xl" />
 
                 <div className="relative z-10 flex items-center justify-between">
                     <div className="flex items-center gap-6">
-                        <div className="h-20 w-20 rounded-2xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg shadow-[#D4AF37]/30">
+                        <div className="h-20 w-20 rounded-xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center shadow-lg shadow-[#D4AF37]/30">
                             <Clock className="w-10 h-10 text-[#1a1a1a]" />
                         </div>
                         <div>
@@ -268,7 +268,7 @@ export default function TimetablePage() {
             {/* Institutes List */}
             <div className="space-y-4">
                 {institutes.length === 0 ? (
-                    <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+                    <div className="text-center py-20 bg-gray-50 rounded-xl border-2 border-dashed border-gray-200">
                         <Building2 className="w-20 h-20 text-gray-300 mx-auto mb-4" />
                         <p className="text-gray-500 text-xl font-medium">No institutes added yet</p>
                         <p className="text-gray-400 text-sm mt-2">Add your first institute to start managing timetables</p>
@@ -279,7 +279,7 @@ export default function TimetablePage() {
                             key={institute.id}
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden"
+                            className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden"
                         >
                             {/* Institute Header */}
                             <div className="p-6 bg-gradient-to-r from-gray-50 to-white border-b border-gray-200">
@@ -411,12 +411,12 @@ export default function TimetablePage() {
                             initial={{ scale: 0.9, opacity: 0, y: 20 }}
                             animate={{ scale: 1, opacity: 1, y: 0 }}
                             exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                            className="bg-[#1a1a1a] border border-[#D4AF37]/20 rounded-3xl p-8 max-w-lg w-full shadow-2xl relative"
+                            className="bg-[#1a1a1a] border border-[#D4AF37]/20 rounded-xl p-8 max-w-lg w-full shadow-2xl relative"
                             onClick={e => e.stopPropagation()}
                         >
                             <div className="flex items-center justify-between mb-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="h-12 w-12 rounded-2xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center">
+                                    <div className="h-12 w-12 rounded-xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center">
                                         <Building2 className="w-6 h-6 text-[#1a1a1a]" />
                                     </div>
                                     <h2 className="text-2xl font-bold text-white">
@@ -479,12 +479,12 @@ export default function TimetablePage() {
                             initial={{ scale: 0.9, opacity: 0, y: 20 }}
                             animate={{ scale: 1, opacity: 1, y: 0 }}
                             exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                            className="bg-[#1a1a1a] border border-[#D4AF37]/20 rounded-3xl p-8 max-w-lg w-full shadow-2xl relative"
+                            className="bg-[#1a1a1a] border border-[#D4AF37]/20 rounded-xl p-8 max-w-lg w-full shadow-2xl relative"
                             onClick={e => e.stopPropagation()}
                         >
                             <div className="flex items-center justify-between mb-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="h-12 w-12 rounded-2xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center">
+                                    <div className="h-12 w-12 rounded-xl bg-linear-to-br from-[#D4AF37] to-[#B5952F] flex items-center justify-center">
                                         <Clock className="w-6 h-6 text-[#1a1a1a]" />
                                     </div>
                                     <h2 className="text-2xl font-bold text-white">

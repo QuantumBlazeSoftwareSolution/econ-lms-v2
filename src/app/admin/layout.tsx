@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Users, BookOpen,Sheet, LogOut, Trophy, Clock, ChevronLeft, ChevronRight, Layers, Sparkles, TestTube, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Users, BookOpen,Sheet, LogOut, Trophy, Clock, ChevronLeft, ChevronRight, Layers, Sparkles, TestTube, MessageSquare, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { logout } from "@/lib/actions/auth";
@@ -42,6 +42,7 @@ export default function AdminLayout({
         { name: 'Timetable', href: '/admin/timetable', icon: Clock },
         { name: 'Hall of Fame', href: '/admin/hall-of-fame', icon: Trophy },
         { name: 'Site Content', href: '/admin/content', icon: Layers },
+        { name: 'Premium Courses', href: '/admin/premium-courses', icon: Award },
     ];
 
     const bottomNavigation = [
@@ -53,7 +54,7 @@ export default function AdminLayout({
 
     return (
         <TooltipProvider delayDuration={0}>
-            <div className="min-h-screen bg-[#FAFAFA] flex">
+            <div className={`min-h-screen flex transition-colors duration-300 ${pathname === '/admin/next-improvements' ? 'bg-[#0a0a0a]' : 'bg-[#FAFAFA]'}`}>
                 {/* Sidebar */}
                 <motion.aside
                     initial={{ width: 256 }}
@@ -231,7 +232,7 @@ export default function AdminLayout({
                     id="admin-dashboard"
                     animate={{ marginLeft: isCollapsed ? 80 : 256 }}
                     transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="flex-1 p-8 hidden md:block"
+                    className={`flex-1 hidden md:block transition-all duration-300 ${pathname === '/admin/next-improvements' ? 'p-0' : 'p-8'}`}
                 >
                     {children}
                 </motion.main>
