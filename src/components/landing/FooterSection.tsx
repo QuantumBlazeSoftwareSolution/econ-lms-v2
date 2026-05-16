@@ -105,11 +105,11 @@ export function FooterSection() {
 
                 <div className="mt-16 pt-8 border-t border-gray-900 flex flex-col items-center gap-4 text-center">
                     <p className="text-sm text-gray-600">
-                        {footerContent.copyright}
+                        © {new Date().getFullYear()} Quality Econ. All rights reserved.
                     </p>
                     <div className="text-xs text-gray-700 max-w-lg mx-auto">
-                        <p>Developed by Vihanga Heshan</p>
-                        <p className="mt-1">Contact: 0788056838 | Website: <Link href="https://vihangaheshan.dev" target="_blank" className="text-blue-500 hover:text-blue-600 transition-colors">vihangaheshan.dev</Link></p>
+                        <p>Developed by Quantum Blaze</p>
+                        <p className="mt-1">Contact: +94 78 805 6838 | Website: <Link href="https://www.quantumblaze.lk" target="_blank" className="text-blue-500 hover:text-blue-600 transition-colors">www.quantumblaze.lk</Link></p>
                     </div>
                 </div>
             </div>
