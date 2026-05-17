@@ -46,8 +46,8 @@ export function FooterSection() {
             <div className="container mx-auto px-4 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
                     <div className="space-y-6">
-                        <div className="flex items-center gap-2">
-                            <img src="/logo_t.png" alt="Quality Econ" className="h-12 w-auto object-contain" />
+                        <div className="flex items-center gap-2 overflow-visible">
+                            <img src="/text_logo.png" alt="Quality Econ" className="h-28 w-auto object-contain scale-[2.2] origin-left" />
                         </div>
                         <p className="text-gray-400 text-sm leading-relaxed">
                             {footerContent.description}

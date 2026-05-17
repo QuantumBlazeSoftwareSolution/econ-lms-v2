@@ -191,7 +191,7 @@ export function AboutSection({ content }: { content?: any }) {
                   ගැනීම ලෝකය තේරුම් ගැනීමයි<span>&quot;</span>
                 </p>
                 <p className="mt-4 font-bold text-yellow-500">
-                  - Krishan Kasthuriarachchi
+                  - Quantum Blaze
                 </p>
               </div>
             </motion.div>

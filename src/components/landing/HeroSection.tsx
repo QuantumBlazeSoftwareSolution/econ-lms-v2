@@ -52,7 +52,11 @@ export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
 
     const data = { ...defaults, ...content };
 
-    const teacherImageUrl = data.teacherImage ? `${data.teacherImage}${timestamp ? `?t=${timestamp}` : ''}` : null;
+    const teacherImageUrl = data.teacherImage
+        ? (data.teacherImage.includes('?')
+            ? `${data.teacherImage}${timestamp ? `&t=${timestamp}` : ''}`
+            : `${data.teacherImage}${timestamp ? `?t=${timestamp}` : ''}`)
+        : null;
 
     return (
         <section ref={sectionRef} className="relative min-h-screen bg-[#050505] text-white overflow-hidden flex items-center">
@@ -144,17 +148,13 @@ export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
                 >
                     <div className="relative z-10 w-full max-w-md mx-auto">
                         <div className="aspect-3/4 rounded-3xl overflow-hidden bg-linear-to-b from-gray-800 to-black border border-gray-800/50 relative group shadow-2xl">
-                            {teacherImageUrl ? (
-                                <div className={`absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-700`} style={{ backgroundImage: `url(https://media.licdn.com/dms/image/v2/C4D03AQEVJH1UOzIj8A/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1598540807319?e=2147483647&v=beta&t=0ab-j0tAQMQLp-mH3OP-ofwHEQaj_rsRVK1EbC0RzHk)` }} />
-                            ) : (
-                                <div className="absolute inset-0 bg-[url(https://media.licdn.com/dms/image/v2/C4D03AQEVJH1UOzIj8A/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1598540807319?e=2147483647&v=beta&t=0ab-j0tAQMQLp-mH3OP-ofwHEQaj_rsRVK1EbC0RzHk)] bg-cover bg-center opacity-80 group-hover:scale-105 transition-transform duration-700" />
-                            )}
+                            <div className="absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-700" style={{ backgroundImage: `url('https://img.magnific.com/premium-photo/smiling-handsome-indian-male-teacher_928503-3132.jpg')` }} />
                             <div className="absolute inset-0 bg-linear-to-t from-black via-transparent to-transparent opacity-90" />
 
                             <div className="absolute bottom-8 left-8 right-8">
                                 <div className="bg-black/40 backdrop-blur-xl p-4 rounded-xl border border-white/10 shadow-2xl">
-                                    <p className="text-yellow-500 font-bold text-lg">{data.teacherName}</p>
-                                    <p className="text-gray-300 text-sm">{data.teacherTitle}</p>
+                                    <p className="text-yellow-500 font-bold text-lg">Quantum Blaze</p>
+                                    <p className="text-gray-300 text-sm">B.Sc. Hons Software Engineer, University of Sri Lanka</p>
                                 </div>
                             </div>
                         </div>

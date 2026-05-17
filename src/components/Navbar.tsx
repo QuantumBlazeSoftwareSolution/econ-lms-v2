@@ -50,12 +50,11 @@ export function Navbar({ isHallOfFameEnabled = true }: NavbarProps) {
         )}
       >
         <div className="container mx-auto px-4 h-20 flex items-center justify-between relative z-[101]">
-          <Link href="/" className="relative h-full min-w-[120px]">
-            <Image
-              src="/logo_t.png"
+          <Link href="/" className="relative h-32 w-52 md:w-64 overflow-visible flex items-center -my-6">
+            <img
+              src="/text_logo.png"
               alt="Logo"
-              fill
-              className="object-contain"
+              className="object-contain origin-left"
             />
           </Link>
 

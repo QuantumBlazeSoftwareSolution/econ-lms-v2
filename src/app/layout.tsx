@@ -25,12 +25,12 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.jpg" },
-      { url: "/favicon.jpg", sizes: "32x32", type: "image/jpeg" },
-      { url: "/favicon.jpg", sizes: "16x16", type: "image/jpeg" },
+      { url: "/logo_favicon.png" },
+      { url: "/logo_favicon.png", sizes: "32x32", type: "image/png" },
+      { url: "/logo_favicon.png", sizes: "16x16", type: "image/png" },
     ],
-    apple: [{ url: "/favicon.jpg" }],
-    shortcut: ["/favicon.jpg"],
+    apple: [{ url: "/logo_favicon.png" }],
+    shortcut: ["/logo_favicon.png"],
   },
 };
 

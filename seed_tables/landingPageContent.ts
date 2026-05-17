@@ -226,12 +226,12 @@ export const landingPageContentData = [
       "expCount": "10+",
       "rankCount": "50+",
       "description": "දිවයිනේ ප්‍රථම ශ්‍රේණිගත කරුවන් බිහිකරන ලද ඔප්පු වූ ඉතිහාසයක් ඇති වඩාත්ම සවිස්තරාත්මක ආර්ථික විද්‍යා අධ්‍යාපනය අත්විඳින්න. විශිෂ්ටත්වයේ සම්මේලනයට එක්වන්න.",
-      "teacherName": "Vihanga Heshan",
+      "teacherName": "Quantum Blaze",
       "studentCount": "500+",
-      "teacherImage": "/uploads/teacher-hero-image.JPG?t=1773829669992",
+      "teacherImage": "https://img.magnific.com/premium-photo/smiling-handsome-indian-male-teacher_928503-3376.jpg?w=740",
       "teacherTitle": "B.Sc. Hons Software Engineer, University of Sri Lanka"
     },
-    "updatedAt": "2026-03-18T10:27:50.068Z"
+    "updatedAt": "2026-05-17T14:49:22.000Z"
   },
   {
     "id": "ff7a0ca0-5956-426f-9455-39a70e364427",
