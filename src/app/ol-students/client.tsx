@@ -170,7 +170,7 @@ export default function OLStudentsClient({ isHallOfFameEnabled, initialSubjects,
             </div>
 
             {/* Hero Section */}
-            <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden pt-20">
+            <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden pt-32 pb-16">
                 <div className="absolute top-0 left-0 w-full h-full">
                     <div className="absolute top-[-10%] right-[-5%] w-[600px] h-[600px] bg-yellow-600/10 rounded-full blur-[120px]" />
                     <div className="absolute bottom-[-10%] left-[-5%] w-[600px] h-[600px] bg-purple-900/10 rounded-full blur-[120px]" />
@@ -188,7 +188,7 @@ export default function OLStudentsClient({ isHallOfFameEnabled, initialSubjects,
                             <span>{pageSettings?.hero?.badge || "Calling all O/L Students"}</span>
                         </div>
 
-                        <h1 className="text-5xl md:text-8xl font-black tracking-tight leading-tight">
+                        <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight font-doodle">
                             {pageSettings?.hero?.title ? (
                                 <span dangerouslySetInnerHTML={{ __html: pageSettings.hero.title.replace('Econ', '<span class="text-yellow-500">Econ</span>') }} />
                             ) : (

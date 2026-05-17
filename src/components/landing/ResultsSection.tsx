@@ -68,7 +68,7 @@ export function ResultsSection() {
                     <div className="inline-flex items-center justify-center p-3 bg-yellow-500/10 rounded-full mb-6">
                         <Trophy className="h-8 w-8 text-yellow-500" />
                     </div>
-                    <h2 className="text-4xl md:text-5xl font-serif font-bold text-white mb-6">Hall of Fame</h2>
+                    <h2 className="text-4xl md:text-5xl font-doodle font-bold text-white mb-6 tracking-tight">Hall of Fame</h2>
                     <p className="text-gray-400 max-w-2xl mx-auto">
                         විශිෂ්ටත්වය සමරමු. අපගේ ගුරු ක්‍රමවේදයේ ඵලදායීතාව ඔප්පු කරමින්, අපගේ සිසුන් අඛණ්ඩව දිවයිනේ ඉහළම ශ්‍රේණි ලබා ගනී.
                     </p>

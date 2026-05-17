@@ -19,7 +19,7 @@ export function ExamResultsTeaser() {
           <div className="inline-flex items-center justify-center p-3 bg-yellow-500/10 rounded-full mb-6">
             <Award className="h-8 w-8 text-yellow-500" />
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-white mb-4 font-doodle tracking-tight">
             Check Your <span className="text-yellow-500">Exam Results</span>
           </h2>
           <p className="text-gray-400 text-lg mb-8">
