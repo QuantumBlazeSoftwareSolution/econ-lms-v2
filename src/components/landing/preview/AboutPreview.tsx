@@ -17,6 +17,7 @@ interface AboutPreviewProps {
 }
 
 export function AboutPreview({ data }: AboutPreviewProps) {
+    const videoUrl = data.videoUrl || "/Welcome to Cambridge! - Cambridge University (360p, h264) (1).mp4";
     return (
         <section className="py-24 bg-[#0a0a0a] text-white relative overflow-hidden">
             <div className="container mx-auto px-4">
@@ -39,8 +40,8 @@ export function AboutPreview({ data }: AboutPreviewProps) {
                         className="relative"
                     >
                         <div className="aspect-video rounded-2xl overflow-hidden bg-gray-900 border border-gray-800 shadow-2xl relative group cursor-pointer">
-                            {data.videoUrl ? (
-                                <video src={data.videoUrl} className="w-full h-full object-cover" controls />
+                            {videoUrl ? (
+                                <video src={videoUrl} className="w-full h-full object-cover" controls />
                             ) : (
                                 <>
                                     <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/30 transition-colors">

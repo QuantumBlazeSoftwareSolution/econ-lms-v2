@@ -27,7 +27,7 @@ export function AboutSection({ content }: { content?: any }) {
     description:
       content?.description ||
       "දශකයකට වැඩි ගුරු අත්දැකීම් සහිතව, අපි සංකීර්ණ ආර්ථික න්‍යායන් පහසුවෙන් තේරුම් ගත හැකි, සැබෑ ලෝක සංකල්ප බවට බිඳ දමන අද්විතීය ක්‍රමවේදයක් වර්ධනය කර ඇත. අපගේ අරමුණ ඔබට විභාගය සමත්වීමට උදව් කිරීම පමණක් නොව, විෂය කෙරෙහි ඇති ඇල්ම වර්ධනය කිරීමයි.",
-    videoUrl: content?.videoUrl,
+    videoUrl: "/Welcome to Cambridge! - Cambridge University (360p, h264) (1).mp4",
     videoPreviewImage: content?.videoPreviewImage,
     // For subtitle, split highlighting if needed, but for now assuming full string
   };
