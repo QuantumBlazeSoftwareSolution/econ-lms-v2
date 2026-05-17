@@ -66,6 +66,7 @@ export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 2, ease: "easeInOut" }}
                         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+                        // style={{ backgroundImage: `url('${HERO_IMAGES[currentImageIndex]}')` }}
                         style={{ backgroundImage: `url('${HERO_IMAGES[currentImageIndex]}')` }}
                     />
                 </AnimatePresence>
@@ -144,9 +145,9 @@ export function HeroSection({ content, timestamp = 0 }: HeroSectionProps) {
                     <div className="relative z-10 w-full max-w-md mx-auto">
                         <div className="aspect-3/4 rounded-3xl overflow-hidden bg-linear-to-b from-gray-800 to-black border border-gray-800/50 relative group shadow-2xl">
                             {teacherImageUrl ? (
-                                <div className={`absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-700`} style={{ backgroundImage: `url('${teacherImageUrl}')` }} />
+                                <div className={`absolute inset-0 bg-cover bg-center group-hover:scale-105 transition-transform duration-700`} style={{ backgroundImage: `url(https://media.licdn.com/dms/image/v2/C4D03AQEVJH1UOzIj8A/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1598540807319?e=2147483647&v=beta&t=0ab-j0tAQMQLp-mH3OP-ofwHEQaj_rsRVK1EbC0RzHk)` }} />
                             ) : (
-                                <div className="absolute inset-0 bg-[url('https://placehold.co/600x800/1a1a1a/FFF?text=Teacher+Image')] bg-cover bg-center opacity-80 group-hover:scale-105 transition-transform duration-700" />
+                                <div className="absolute inset-0 bg-[url(https://media.licdn.com/dms/image/v2/C4D03AQEVJH1UOzIj8A/profile-displayphoto-shrink_400_400/profile-displayphoto-shrink_400_400/0/1598540807319?e=2147483647&v=beta&t=0ab-j0tAQMQLp-mH3OP-ofwHEQaj_rsRVK1EbC0RzHk)] bg-cover bg-center opacity-80 group-hover:scale-105 transition-transform duration-700" />
                             )}
                             <div className="absolute inset-0 bg-linear-to-t from-black via-transparent to-transparent opacity-90" />
 
